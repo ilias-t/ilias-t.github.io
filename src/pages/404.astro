@@ -1,0 +1,9 @@
+---
+import { siteName } from '../data/site';
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title={`Not found · ${siteName}`} description="Page not found" noindex>
+  <h1>Not found</h1>
+  <p><a href="/">Home</a></p>
+</BaseLayout>

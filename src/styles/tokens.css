@@ -1,0 +1,29 @@
+/* Neutral placeholders until the design is chosen. */
+:root {
+  color-scheme: light dark;
+
+  --color-background: #fff;
+  --color-text: #1a1a1a;
+  --color-muted: #595959;
+  --color-link: #1a4fb4;
+
+  --font-body: system-ui, sans-serif;
+  --font-size-l: 1.25rem;
+  --line-height: 1.5;
+
+  --space-xs: 0.25rem;
+  --space-s: 0.5rem;
+  --space-m: 1rem;
+  --space-l: 2rem;
+
+  --measure: 40rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-background: #161616;
+    --color-text: #e8e8e8;
+    --color-muted: #a8a8a8;
+    --color-link: #8ab4ff;
+  }
+}

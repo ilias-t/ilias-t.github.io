@@ -1,0 +1,36 @@
+---
+import PostList from '../components/PostList.astro';
+import { profiles } from '../data/profiles';
+import { siteName } from '../data/site';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getPosts } from '../lib/posts';
+
+const posts = await getPosts();
+---
+
+<BaseLayout title={siteName} description={siteName}>
+  <h1>{siteName}</h1>
+  <ul class="profiles">
+    {
+      profiles.map(({ label, url }) => (
+        <li>
+          <a href={url} rel="me">
+            {label}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+  <h2><a href="/blog/">Blog</a></h2>
+  <PostList posts={posts} headingLevel="h3" />
+</BaseLayout>
+
+<style>
+  .profiles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-s) var(--space-m);
+    padding: 0;
+    list-style: none;
+  }
+</style>

@@ -1,0 +1,59 @@
+---
+import type { Post } from '../lib/post-rules';
+import ExternalLinkIcon from './ExternalLinkIcon.astro';
+import FormattedDate from './FormattedDate.astro';
+
+interface Props {
+  posts: Post[];
+  /** Keeps the heading outline intact wherever the list is placed. */
+  headingLevel: 'h2' | 'h3';
+}
+
+const { posts, headingLevel: Heading } = Astro.props;
+---
+
+<ul class="post-list">
+  {
+    posts.map(({ title, date, description, href, host }) => (
+      <li>
+        <Heading>
+          <a href={href}>
+            {title}
+            {host && (
+              <>
+                <ExternalLinkIcon />
+                <span class="visually-hidden"> (on {host})</span>
+              </>
+            )}
+          </a>
+        </Heading>
+        <FormattedDate date={date} />
+        <p>{description}</p>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .post-list {
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    margin-block: var(--space-l);
+  }
+
+  li :global(:is(h2, h3)) {
+    margin: 0;
+    font-size: var(--font-size-l);
+  }
+
+  li :global(svg) {
+    margin-inline-start: var(--space-xs);
+  }
+
+  p {
+    margin: 0;
+  }
+</style>
