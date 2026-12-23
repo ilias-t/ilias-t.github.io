@@ -1,0 +1,30 @@
+/* Libertinus 7.051, SIL OFL, cut to Latin by work/subset.mjs. The Greek file loads only on a page that sets Greek. */
+@font-face {
+  font-family: "Libertinus Mono";
+  src: url(/fonts/libertinus-mono.woff2) format("woff2");
+  font-display: swap;
+}
+
+/* The serif is drawn smaller than the mono. At 115% their small letters are the same height, so both faces share one size. */
+@font-face {
+  font-family: "Libertinus Serif";
+  src: url(/fonts/libertinus-serif.woff2) format("woff2");
+  font-display: swap;
+  size-adjust: 115%;
+}
+
+@font-face {
+  font-family: "Libertinus Serif";
+  font-style: italic;
+  src: url(/fonts/libertinus-serif-italic.woff2) format("woff2");
+  font-display: swap;
+  size-adjust: 115%;
+}
+
+@font-face {
+  font-family: "Libertinus Serif";
+  src: url(/fonts/libertinus-serif-greek.woff2) format("woff2");
+  font-display: swap;
+  size-adjust: 115%;
+  unicode-range: U+370-3BF, U+3C1-3FF, U+1F00-1FFF;
+}

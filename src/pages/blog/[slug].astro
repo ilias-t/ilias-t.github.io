@@ -21,8 +21,10 @@ const { Content } = await render(entry);
 
 <BaseLayout title={`${title} · ${siteName}`} description={description} type="article">
   <article>
-    <h1>{title}</h1>
-    <FormattedDate date={date} />
+    <header>
+      <h1>{title}</h1>
+      <FormattedDate date={date} />
+    </header>
     <Content />
   </article>
 </BaseLayout>

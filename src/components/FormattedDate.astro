@@ -6,7 +6,7 @@ interface Props {
 const { date } = Astro.props;
 
 // Front matter dates are midnight UTC; any other zone could show the day before.
-const label = date.toLocaleDateString('en-GB', { dateStyle: 'long', timeZone: 'UTC' });
+const label = date.toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
 ---
 
 <time datetime={date.toISOString().slice(0, 10)}>{label}</time>

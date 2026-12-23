@@ -1,7 +1,10 @@
 ---
 import { siteName } from '../data/site';
+// The order matters: faces, sizes and space, colour, then the elements that use them.
+import '../styles/fonts.css';
 import '../styles/tokens.css';
-import '../styles/global.css';
+import '../styles/palette.css';
+import '../styles/base.css';
 
 interface Props {
   title: string;
@@ -39,21 +42,29 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
+    <link rel="preload" href="/fonts/libertinus-mono.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="alternate" type="application/rss+xml" title={siteName} href="/rss.xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
   </head>
-  <body>
-    <a class="skip-link" href="#main">Skip to content</a>
-    {
-      Astro.url.pathname !== '/' && (
-        <header>
-          <a href="/">{siteName}</a>
-        </header>
-      )
-    }
+  <body class="page">
+    <a class="skip-link unseen" href="#main">Skip to content</a>
+    <slot name="header">
+      <nav aria-label="Site"><a href="/">{siteName}</a></nav>
+    </slot>
     <main id="main" tabindex="-1">
       <slot />
     </main>
   </body>
 </html>
+
+<style>
+  /* Shown in the page's top space while it has focus, so nothing moves. */
+  .skip-link:focus {
+    width: auto;
+    height: auto;
+    clip-path: none;
+    top: var(--space-near);
+    left: var(--margin);
+  }
+</style>

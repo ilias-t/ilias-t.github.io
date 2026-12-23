@@ -1,29 +1,56 @@
-/* Neutral placeholders until the design is chosen. */
+/* The locked half of the system. Colour is the other half: load one palette-*.css beside this file. */
 :root {
   color-scheme: light dark;
 
-  --color-background: #fff;
-  --color-text: #1a1a1a;
-  --color-muted: #595959;
-  --color-link: #1a4fb4;
+  /* Faces, one weight each. Size and place do the work of bold. */
+  --mono: "Libertinus Mono", "Libertinus Serif", ui-monospace, monospace; /* the site speaking: name, titles, links, dates, controls, code */
+  --prose: "Libertinus Serif", Georgia, serif;                            /* the writing: paragraphs and side notes */
 
-  --font-body: system-ui, sans-serif;
-  --font-size-l: 1.25rem;
-  --line-height: 1.5;
+  /* Sizes: one ratio, 1.2, up and down from the text. cqi is the window's width, or that of the container a page is shown in */
+  --size-text: clamp(1.125rem, 1.1rem + 0.13cqi, 1.25rem); /* nearly everything, in either face: 18px on a phone, 20 on a wide screen */
+  --size-note: calc(var(--size-text) / 1.2);                /* code blocks, side notes, captions, labels inside a drawing; nothing is smaller */
+  --size-heading: calc(var(--size-text) * 1.2);             /* the h2. An h3 is text size, set apart by its face and its space */
+  --size-title: min(clamp(1.728 * var(--size-text), 1.5rem + 2cqi, 2.986 * var(--size-text)), 13cqi); /* the h1: three steps up on a phone, six on a wide screen; 13cqi keeps a long word whole when text is enlarged */
 
-  --space-xs: 0.25rem;
-  --space-s: 0.5rem;
-  --space-m: 1rem;
-  --space-l: 2rem;
+  --leading-title: 1.2; /* every heading */
+  --leading-text: 1.65; /* everything else */
+  --line: round(var(--leading-text) * var(--size-text), 1px); /* one line of text. Whole pixels, so every line and gap falls alike */
 
-  --measure: 40rem;
+  /* Space. It follows the line, so it grows with the text. Nearer means closer kin: half, one, two, three */
+  --space-block: round(0.75 * var(--line), 2px); /* between things: two paragraphs, two links in a row */
+  --space-near: calc(var(--space-block) / 2);    /* within a thing: a heading and its text, a label and its slider, a drawing and its caption */
+  --space-break: calc(2 * var(--space-block));   /* where reading pauses: around a figure, code or a table, before an h3 */
+  --space-part: calc(3 * var(--space-block));    /* between parts: before an h2, between links, posts and writing, at the page's top and foot */
+  --space-inline: var(--space-near);             /* the old name of --space-near */
+
+  --margin: clamp(1.25rem, 12cqi - 1.5rem, 14rem); /* the edge of the page */
+  --measure: calc(33 * var(--size-text)); /* one column, about 66 letters of prose */
+
+  /* What a finger or a drawing needs does not follow the text */
+  --step: 0.5rem;     /* figures lay themselves out in it */
+  --target: 2.75rem;  /* the least height of anything pressed */
+  --reach: max(0px, (var(--target) - var(--line)) / 2); /* how far a target extends past its line of text, above and below */
+
+  /* Line */
+  --stroke: 1px; /* every drawn line, in figures too; doubled for what is active or focused */
+
+  /* Motion */
+  --duration: 160ms; /* any change of state */
+  --easing: cubic-bezier(0.2, 0, 0, 1); /* quick to answer, no overshoot */
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-background: #161616;
-    --color-text: #e8e8e8;
-    --color-muted: #a8a8a8;
-    --color-link: #8ab4ff;
-  }
+@media (prefers-reduced-motion: reduce) {
+  :root { --duration: 0s; }
 }
+
+/* The five colours a palette must give. Registered, so a script reading one gets a colour, never light-dark(). */
+@property --paper { syntax: "<color>"; inherits: true; initial-value: white; }  /* the ground */
+@property --ink { syntax: "<color>"; inherits: true; initial-value: black; }    /* text, focus, whatever is active */
+@property --quiet { syntax: "<color>"; inherits: true; initial-value: black; }  /* text that comes second: dates, side notes, comments */
+@property --rule { syntax: "<color>"; inherits: true; initial-value: black; }   /* lines: underlines, outlines, tracks, axes. Never text */
+@property --accent { syntax: "<color>"; inherits: true; initial-value: black; } /* the thing you can move, and what it moves. Never text, links or focus */
+
+/* And three for code, used by code-theme.mjs. */
+@property --keyword { syntax: "<color>"; inherits: true; initial-value: black; } /* the words of the language */
+@property --string { syntax: "<color>"; inherits: true; initial-value: black; }  /* text */
+@property --value { syntax: "<color>"; inherits: true; initial-value: black; }   /* numbers and constants */

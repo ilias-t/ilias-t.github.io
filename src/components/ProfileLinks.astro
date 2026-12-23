@@ -1,0 +1,13 @@
+---
+import { profiles } from '../data/profiles';
+---
+
+<nav aria-label="Profiles">
+  {
+    profiles.map(({ label, url }) => (
+      <a href={url} rel="me">
+        {label}
+      </a>
+    ))
+  }
+</nav>
