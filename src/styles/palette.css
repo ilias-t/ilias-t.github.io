@@ -7,7 +7,7 @@
   --rule: light-dark(oklch(0.605 0.026 166), oklch(0.58 0.037 171));      /* #74877e  #658277   3.3  3.4 */
   --accent: light-dark(oklch(0.543 0.1305 64), oklch(0.8185 0.124 81));   /* #a35c00  #edbb5f   4.5  8.0 */
 
-  /* Code only, applied by code-theme.mjs */
+  /* Code only, applied by code-theme.ts */
   --keyword: light-dark(oklch(0.45 0.085 235), oklch(0.81 0.07 230)); /* #185c7d  #92cae6 */
   --string: light-dark(oklch(0.45 0.085 135), oklch(0.84 0.085 130)); /* #40602d  #b8d69c */
   --value: light-dark(oklch(0.47 0.095 52), oklch(0.81 0.09 62));     /* VAL   numbers and constants */

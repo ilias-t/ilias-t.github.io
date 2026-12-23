@@ -50,7 +50,7 @@
 @property --rule { syntax: "<color>"; inherits: true; initial-value: black; }   /* lines: underlines, outlines, tracks, axes. Never text */
 @property --accent { syntax: "<color>"; inherits: true; initial-value: black; } /* the thing you can move, and what it moves. Never text, links or focus */
 
-/* And three for code, used by code-theme.mjs. */
+/* And three for code, used by code-theme.ts. */
 @property --keyword { syntax: "<color>"; inherits: true; initial-value: black; } /* the words of the language */
 @property --string { syntax: "<color>"; inherits: true; initial-value: black; }  /* text */
 @property --value { syntax: "<color>"; inherits: true; initial-value: black; }   /* numbers and constants */
