@@ -5,8 +5,20 @@ description: A starting point for new posts.
 draft: true
 ---
 
-import Counter from './Counter.astro';
+import Line from './Line.astro';
 
 Copy this folder to start a post. Components next to `index.mdx` belong to this post alone.
 
-<Counter />
+<Line />
+
+Write plain Markdown: what each thing is decides its size, face and space, so nothing needs a class or a margin.
+
+<aside role="note">A side note goes before the paragraph it belongs beside.</aside>
+
+On a wide screen it sits in the margin, level with this paragraph. On a narrow one it stays in the column.
+
+```js
+// Fenced code takes its colours from the palette.
+const double = (length) => length * 2;
+double(50); // 100
+```

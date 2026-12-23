@@ -1,0 +1,27 @@
+<figure data-line>
+  <svg viewBox="0 0 100 4" role="img" aria-label="A line, 50 units long.">
+    <line y1="2" x2="50" y2="2" vector-effect="non-scaling-stroke"></line>
+  </svg>
+  <label>Length <input type="range" min="1" max="100" value="50" /> <output>50</output></label>
+  <figcaption>A line as long as you make it.</figcaption>
+</figure>
+
+<style>
+  line {
+    stroke: var(--accent);
+    stroke-width: var(--stroke);
+  }
+</style>
+
+<script>
+  for (const figure of document.querySelectorAll('[data-line]')) {
+    const input = figure.querySelector('input')!;
+    const drawing = figure.querySelector('svg')!;
+
+    input.addEventListener('input', () => {
+      drawing.querySelector('line')!.setAttribute('x2', input.value);
+      drawing.setAttribute('aria-label', `A line, ${input.value} units long.`);
+      figure.querySelector('output')!.value = input.value;
+    });
+  }
+</script>
