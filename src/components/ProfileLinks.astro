@@ -2,7 +2,7 @@
 import { profiles } from '../data/profiles';
 ---
 
-<nav aria-label="Profiles">
+<nav aria-label="Profiles" data-brackets>
   <ul>
     {
       profiles.map(({ label, url }) => (
@@ -27,7 +27,7 @@ import { profiles } from '../data/profiles';
     column-gap: calc(1.5 * var(--space-block));
   }
 
-  a:is(:focus-visible, :active, .pressed) {
+  a:is(:focus-visible, :active, .pressed, .standing) {
     color: var(--ink);
   }
 

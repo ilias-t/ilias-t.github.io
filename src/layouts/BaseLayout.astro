@@ -5,6 +5,7 @@ import '../styles/fonts.css';
 import '../styles/tokens.css';
 import '../styles/palette.css';
 import '../styles/base.css';
+import '../styles/brackets.css';
 
 interface Props {
   title: string;
@@ -54,7 +55,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
   <body class="page">
     <a class="skip-link unseen" href="#main">Skip to content</a>
     <slot name="header">
-      <nav aria-label="Site"><a href="/">{siteName}</a></nav>
+      <nav aria-label="Site" data-brackets><a href="/">{siteName}</a></nav>
     </slot>
     <main id="main" tabindex="-1">
       <slot />
@@ -62,6 +63,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <slot name="footer" />
     <script>
       import '../scripts/touch';
+      import '../scripts/brackets';
     </script>
   </body>
 </html>

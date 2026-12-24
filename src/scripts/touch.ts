@@ -47,3 +47,5 @@ for (const end of ['pointercancel', 'contextmenu', 'pagehide']) addEventListener
 
 // Safari shows :active only on a page that listens for touches.
 addEventListener('touchstart', () => {}, { passive: true });
+
+export {};

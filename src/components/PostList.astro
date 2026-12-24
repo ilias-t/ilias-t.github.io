@@ -10,7 +10,7 @@ interface Props {
 const { posts } = Astro.props;
 ---
 
-<ul class="posts">
+<ul class="posts" data-brackets>
   {
     posts.map(({ title, date, href, host }) => (
       <li>
