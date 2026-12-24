@@ -3,11 +3,37 @@ import { profiles } from '../data/profiles';
 ---
 
 <nav aria-label="Profiles">
-  {
-    profiles.map(({ label, url }) => (
-      <a href={url} rel="me">
-        {label}
-      </a>
-    ))
-  }
+  <ul>
+    {
+      profiles.map(({ label, url }) => (
+        <li>
+          <a href={url} rel="me">
+            {label}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
 </nav>
+
+<style>
+  /* Kept back: the second ink and the small size. Active, a link comes forward. */
+  nav {
+    color: var(--quiet);
+    font-size: var(--size-note);
+  }
+
+  ul {
+    column-gap: calc(1.5 * var(--space-block));
+  }
+
+  a:is(:focus-visible, :active) {
+    color: var(--ink);
+  }
+
+  @media (hover: hover) {
+    a:hover {
+      color: var(--ink);
+    }
+  }
+</style>

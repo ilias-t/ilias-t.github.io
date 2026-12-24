@@ -43,6 +43,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <link rel="preload" href="/fonts/libertinus-mono.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/libertinus-serif.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="alternate" type="application/rss+xml" title={siteName} href="/rss.xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
@@ -55,6 +56,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <main id="main" tabindex="-1">
       <slot />
     </main>
+    <slot name="footer" />
   </body>
 </html>
 

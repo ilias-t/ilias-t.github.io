@@ -19,6 +19,17 @@
   text-size-adjust: 100%;
 }
 
+/* A page's own footer is at the foot of the window while the page is short, and at the end of the page once it is long.
+   Measured with a phone's bars showing (svh), it is in the first screen and does not move when they go. */
+.page:has(> footer) {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 100svh;
+  padding-block-end: var(--space-break);
+
+  & > footer { margin-block-start: auto; padding-block-start: var(--space-break); }
+}
+
 /* Type */
 
 h1, h2, h3, h4, h5, h6 {
@@ -36,7 +47,7 @@ h1 {
 h2 { font-size: var(--size-heading); }
 
 .prose, p, ul, ol, dl, blockquote, table, aside, details, figcaption { font-family: var(--prose); text-wrap: pretty; }
-nav, .posts, .control, dt, th, legend, label, summary, output, time { font-family: var(--mono); }
+nav, nav ul, .posts, .control, dt, th, legend, label, summary, output, time { font-family: var(--mono); }
 
 pre, aside, figcaption, caption, th, sup, sub, [data-footnotes] {
   font-size: var(--size-note);

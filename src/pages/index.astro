@@ -12,8 +12,17 @@ const posts = await getPosts();
   <header slot="header">
     <h1>{siteName}</h1>
     <p>{blurb}</p>
-    <ProfileLinks />
   </header>
   <h2 class="unseen">Posts</h2>
   <PostList posts={posts} />
+  <footer slot="footer">
+    <ProfileLinks />
+  </footer>
 </BaseLayout>
+
+<style>
+  p {
+    color: var(--quiet);
+    text-wrap: balance;
+  }
+</style>
