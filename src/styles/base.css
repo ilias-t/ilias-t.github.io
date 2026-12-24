@@ -21,6 +21,12 @@
   text-size-adjust: 100%;
 }
 
+/* The column in the middle of the window, and what is wider than it reaching out evenly on both sides. */
+.page.centred { padding-inline: max(var(--margin), (100% - var(--measure)) / 2); }
+.centred .wide { margin-inline-start: calc(50% - min(100cqi - 2 * var(--margin), 1.5 * var(--measure)) / 2); }
+.centred .bleed { margin-inline-start: calc(50% - 50cqi); }
+.centred .bleed > :not(img, picture, svg, canvas, video, iframe) { margin-inline: max(var(--margin), (100% - var(--measure)) / 2); }
+
 /* A browser's own bars already keep a small window's page off the edge, so it opens two blocks down, not three. */
 @media (max-width: 40rem), (max-height: 30rem) {
   .page { --head: var(--space-break); }
@@ -155,8 +161,8 @@ summary { cursor: pointer; list-style: "+\2002"; }
 [open] > summary { list-style: "\2013\2002"; }
 summary.pressed { text-decoration: underline var(--stroke) var(--ink); text-underline-offset: 0.3em; }
 
-/* A side note goes to the margin when there is one. */
-@media (min-width: 72rem) {
+/* A side note goes to the margin when there is one: beside a centred column that takes a window this wide. */
+@media (min-width: 84rem) {
   aside {
     float: inline-end;
     clear: inline-end;
