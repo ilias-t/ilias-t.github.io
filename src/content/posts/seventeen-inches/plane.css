@@ -1,0 +1,64 @@
+/* The drawings in the page's own inks. Lines are one pixel at every size. */
+.plane {
+  --plane-body: color-mix(in oklab, var(--ink) 7%, var(--paper));
+  --plane-wing: color-mix(in oklab, var(--ink) 24%, var(--paper));
+  --plane-engine: var(--paper);
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  overflow: hidden;
+}
+.plane :is(path, circle, line) {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: var(--stroke);
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.plane :is(.body, .fin, .pylon) { fill: var(--plane-body); }
+.plane :is(.wing, .surface, .fairings) { fill: var(--plane-wing); }
+.plane .cowl { fill: var(--plane-engine); }
+.plane .core { fill: var(--plane-wing); }
+.plane .cockpit { fill: var(--ink); }
+.plane .seam { stroke: var(--rule); }
+.plane .fan { fill: var(--plane-wing); }
+.plane .tire { fill: var(--ink); }
+.plane .hub { fill: var(--paper); stroke: none; }
+.plane .ground { stroke: var(--rule); }
+
+/* Ticks and numbers are set in pixels. The angle between two lengths is the only way CSS will divide one by the other. */
+.plane-box { container-type: inline-size; }
+.plane .pixels { transform: scale(tan(atan2(var(--w) * 1px, 100cqi))); }
+.plane text {
+  stroke: none;
+  fill: var(--ink);
+  font: var(--size-note) / 1 var(--mono);
+}
+.plane .under { text-anchor: middle; }
+.plane .end { text-anchor: end; }
+.plane .over { paint-order: stroke; stroke: var(--paper); stroke-width: 6px; vector-effect: none; }
+.plane .person { fill: var(--ink); stroke: none; }
+.plane .person path { fill: inherit; stroke: none; }
+
+/* What is moved, measured or compared. */
+.plane.mark-gap .gap path { stroke: var(--accent); stroke-width: calc(2 * var(--stroke)); }
+.plane .mark { stroke: var(--accent); stroke-width: calc(2 * var(--stroke)); }
+.plane .short { stroke-width: calc(4 * var(--stroke)); stroke-linecap: butt; }
+.plane .needed { stroke-width: calc(2 * var(--stroke)); }
+.plane .solid { fill: var(--plane-wing); }
+.plane .air { stroke: var(--quiet); }
+.plane .around { stroke: var(--accent); stroke-width: calc(2 * var(--stroke)); }
+.plane .dot { fill: var(--ink); stroke: none; }
+.plane .dot.mark { fill: var(--accent); }
+.plane .was { fill: none; stroke: var(--quiet); stroke-dasharray: 3 4; }
+.plane .moved { fill: var(--accent); stroke: none; }
+.plane .box { fill: var(--paper); stroke: var(--ink); vector-effect: non-scaling-stroke; }
+.plane .gone { fill: var(--quiet); text-decoration: line-through; }
+.plane rect.unscripted { fill: var(--accent); }
+.plane .unsettled text { visibility: hidden; }
+
+.mark-all .fan, .mark-all .surface, .mark-all .vane { fill: var(--accent); stroke: var(--accent); }
+.mark-all .cowl { stroke: var(--accent); stroke-width: calc(2 * var(--stroke)); }
+
+#force .plane { overflow: visible; } /* its dots may stand on either edge */
