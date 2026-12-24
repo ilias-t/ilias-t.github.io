@@ -27,4 +27,7 @@ const { Content } = await render(entry);
     </header>
     <Content />
   </article>
+  <script>
+    if (document.querySelector('[type="range"]')) import('../../scripts/finer');
+  </script>
 </BaseLayout>
