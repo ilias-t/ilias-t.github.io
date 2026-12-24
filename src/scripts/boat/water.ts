@@ -1,4 +1,4 @@
-// The water a boat sails in: a chart of whole metres that says at each how far the nearest shore is.
+// The water a boat sails in: at each whole metre, how far the nearest shore is.
 
 const { max, min, hypot, round, ceil } = Math;
 
@@ -7,7 +7,7 @@ export interface Point {
   y: number;
 }
 
-/** Something to keep off, in metres from the chart's upper left corner. */
+/** Something to keep off, in metres from the page's upper left corner. */
 export interface Shore {
   left: number;
   top: number;
@@ -22,11 +22,18 @@ export interface Water {
   clear(a: Point, b: Point, berth: number): boolean;
   /** The nearest place with `berth` metres of room, if there is one. */
   nearest(spot: Point, berth: number): Point | undefined;
-  /** The same water, with a shoal marked on the chart. */
+  /** The same water, with a shoal marked in it. */
   shyOf(spot: Point): Water;
 }
 
-export function chart(width: number, height: number, shores: Shore[]): Water {
+/** A page to sail on, in metres. */
+export interface Chart {
+  width: number;
+  height: number;
+  shores: Shore[];
+}
+
+export function chartWater({ width, height, shores }: Chart): Water {
   const w = ceil(width) + 1, h = ceil(height) + 1, rooms = new Float32Array(w * h);
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
