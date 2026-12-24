@@ -1,7 +1,7 @@
 /* Ratio. Bookcloth green and its paper; brass marks the measurement. As Ilias liked it: only the rule is stronger.
    Each line ends with the two colours in hex, then their contrast against paper. */
 :root, .palette-ratio {
-  --paper: light-dark(oklch(0.954 0.0045 143), oklch(0.285 0.033 177));   /* #eef1ee  #17302a */
+  --paper: light-dark(oklch(0.954 0.0045 143), oklch(0.285 0.033 177));   /* #eef1ee  #17302a   also theme-color, in BaseLayout.astro */
   --ink: light-dark(oklch(0.285 0.033 177), oklch(0.9355 0.01 146));      /* #17302a  #e6ece6   12.4  11.7 */
   --quiet: light-dark(oklch(0.4925 0.028 170), oklch(0.7625 0.0265 165)); /* #52675f  #a3b8ae   5.3  6.7 */
   --rule: light-dark(oklch(0.605 0.026 166), oklch(0.58 0.037 171));      /* #74877e  #658277   3.3  3.4 */

@@ -23,7 +23,7 @@
   --space-part: calc(3 * var(--space-block));    /* between parts: before an h2, between links, posts and writing, at the page's top and foot */
   --space-inline: var(--space-near);             /* the old name of --space-near */
 
-  --margin: clamp(1.25rem, 12cqi - 1.5rem, 14rem); /* the edge of the page */
+  --margin: max(clamp(1.25rem, 12cqi - 1.5rem, 14rem), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)); /* the edge of the page, clear of a phone's notch and corners */
   --measure: calc(33 * var(--size-text)); /* one column, about 66 letters of prose */
 
   /* What a finger or a drawing needs does not follow the text */
