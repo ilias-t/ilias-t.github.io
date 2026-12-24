@@ -18,7 +18,8 @@ const local = z
   .transform((data) => ({ kind: 'local' as const, ...data }));
 
 const posts = defineCollection({
-  loader: glob({ base: './src/content/posts', pattern: ['*/index.mdx', '*.yaml'] }),
+  // The template is there to be copied, and is never a page itself.
+  loader: glob({ base: './src/content/posts', pattern: ['!(template)/index.mdx', '*.yaml'] }),
   schema: z.union([external, local]),
 });
 

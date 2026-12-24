@@ -22,9 +22,9 @@ Write plain Markdown and HTML. What an element is decides its size, face and spa
 
 A slider needs no class either, but under a finger it can stop between its steps (`src/scripts/finer.ts`), so a figure should draw any value.
 
-## Add an external post
+## Add a link to something elsewhere
 
-Create `src/content/posts/<slug>.yaml`:
+A post, a repository or an answer on another site. Create `src/content/posts/<slug>.yaml`:
 
 ```yaml
 title: Post title
@@ -32,6 +32,8 @@ date: 2026-01-31
 description: One sentence.
 url: https://example.com/post
 ```
+
+The home page lists these and the local posts together, newest first.
 
 ## Change the blurb
 
