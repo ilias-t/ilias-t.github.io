@@ -198,7 +198,7 @@ function say(found: Found) {
   }
   const third = (part: number, names: string[]) => names[min(2, floor(3 * part))];
   const { spot, marks } = found, turns = marks.length - 1;
-  const place = `${third(spot.y / view.height, ['top', 'middle', 'bottom'])} ${third(spot.x / view.width, ['left', 'centre', 'right'])}`;
+  const place = `${third(spot.y / view.height, ['top', 'middle', 'bottom'])} ${third(spot.x / view.width, ['left', 'center', 'right'])}`;
   const count = turns > 0 ? `, ${turns} ${turns > 1 ? 'turns' : 'turn'}` : '';
   status.textContent = `${voyage ? 'Sailing to' : 'At'} the ${place}${count}.`;
 }
