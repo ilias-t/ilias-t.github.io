@@ -1,17 +1,14 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { BEAT, boatAt, sail, TICK, type Boat, type Passage } from '../src/scripts/sailing.ts';
-import { chart, type Point } from '../src/scripts/water.ts';
+import { BEAT, boatAt, TICK, type Boat } from '../src/scripts/boat/j24.ts';
+import { sail, type Passage } from '../src/scripts/boat/sailing.ts';
+import { chartWater, type Point } from '../src/scripts/boat/water.ts';
+import { phone } from './phone.ts';
 
 const RAD = Math.PI / 180;
 const WIND = 18 * RAD;
 
-// About a phone's page: a name at the top, a list in the middle, a line of links at the foot.
-const water = chart(95, 170, [
-  { left: 22, top: 12, right: 73, bottom: 26 },
-  { left: 25, top: 70, right: 70, bottom: 120 },
-  { left: 12, top: 152, right: 83, bottom: 158 },
-]);
+const water = chartWater(phone);
 const home = { x: 47, y: 42 };
 const spots = [
   { x: 12, y: 60 },
@@ -66,7 +63,7 @@ test('it never sails straight into the wind', () => {
 });
 
 test('to go straight upwind it tacks', () => {
-  const open = chart(200, 200, []);
+  const open = chartWater({ width: 200, height: 200, shores: [] });
   const found = sail(boatAt({ x: 100, y: 180 }, 0), { x: 100, y: 40 }, 0, open);
 
   assert.ok(found);
@@ -82,12 +79,12 @@ test('it keeps off the words', () => {
 test('it says so when there is no way', () => {
   const wall = { left: 0, top: 80, right: 95, bottom: 90 };
 
-  assert.equal(sail(boatAt({ x: 47, y: 40 }, WIND), { x: 47, y: 130 }, WIND, chart(95, 170, [wall])), undefined);
+  assert.equal(sail(boatAt({ x: 47, y: 40 }, WIND), { x: 47, y: 130 }, WIND, chartWater({ ...phone, shores: [wall] })), undefined);
 });
 
 test('the nearest water to a word has the room asked for', () => {
   const place = water.nearest({ x: 47, y: 95 }, 9);
 
   assert.ok(place && water.room(place) >= 9);
-  assert.equal(chart(10, 10, []).nearest({ x: 5, y: 5 }, 9), undefined);
+  assert.equal(chartWater({ width: 10, height: 10, shores: [] }).nearest({ x: 5, y: 5 }, 9), undefined);
 });

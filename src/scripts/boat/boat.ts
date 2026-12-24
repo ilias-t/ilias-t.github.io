@@ -1,8 +1,9 @@
 // The page's side of the boat: where the shores are, where the hand is, and drawing what sailing.ts works out.
 // Nothing runs unless the boat is moving or its wake is still fading.
 
-import { BEAT, boatAt, LENGTH, sail, speedAt, TICK, type Boat, type Passage } from './sailing.ts';
-import { chart, type Point, type Shore, type Water } from './water.ts';
+import { BEAT, boatAt, LENGTH, speedAt, TICK, type Boat } from './j24.ts';
+import { sail, type Passage } from './sailing.ts';
+import { chartWater, type Point, type Shore, type Water } from './water.ts';
 
 const PACE = 10;            // ten seconds of sailing pass in one
 const BERTHS = [9, 12, 16]; // metres from words and edges at which it will stop, the nearest it can first
@@ -79,7 +80,7 @@ function chartPage(): Water {
     shores.push(...words.getClientRects());
   }
   const { width, height } = size();
-  return chart(width, height, shores.map(toMetres));
+  return chartWater({ width, height, shores: shores.map(toMetres) });
 }
 
 // Drawing
