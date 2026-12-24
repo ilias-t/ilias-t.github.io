@@ -1,0 +1,18 @@
+---
+import { still } from './drawings/vane';
+---
+
+<figure id="vane">
+  <div class="plane-box" set:html={still()} />
+  <p class="says"><output>The angle is enough. The stabilizer moves up to 2.5°, each time.</output></p>
+  <div class="switch live" role="group" aria-label="Version of MCAS">
+    <button type="button" value="0" aria-pressed="false">First</button>
+    <button type="button" value="1" aria-pressed="true">As delivered</button>
+  </div>
+  <figcaption>The angles are true. The dashed line is where the stabilizer was.</figcaption>
+</figure>
+
+<script>
+  import { start } from './drawings/vane';
+  start(document.getElementById('vane')!);
+</script>
