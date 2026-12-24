@@ -230,7 +230,7 @@ nav ul, .posts { padding: 0; list-style: none; }
 :is(nav, .posts) :is(ul, li) { margin: 0; }
 :is(nav, .posts) a { position: relative; display: block; padding-block: var(--reach); margin-block: calc(-1 * var(--reach)); }
 
-/* For a finger the whole row of a post is its link, date and all. A short name, and a note's number, reach as far as it needs. */
+/* For a finger the whole row of a post is its link. A short name, and a note's number, reach as far as it needs. */
 @media (pointer: coarse) {
   .posts li { position: relative; }
   .posts li > a { position: static; }
@@ -242,7 +242,7 @@ nav ul, .posts { padding: 0; list-style: none; }
 }
 
 /* A title with its date. */
-.posts li, header:has(> h1 + time) { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; column-gap: var(--space-near); }
+header:has(> h1 + time) { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; column-gap: var(--space-near); }
 
 /* Controls. In forced colours the palette already holds the system's colours, so ours are left alone. */
 

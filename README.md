@@ -49,3 +49,5 @@ It must give `--paper` (as `light-dark(…, …)`), `--ink`, `--quiet`, `--rule`
 ## Scripts
 
 `src/scripts/` holds what every page shares; without it the pages still work. `touch.ts` marks what a finger is on. `brackets.ts` stands up the links in anything marked `data-brackets`, and shows the link you left by when you come back. `finer.ts` loads only on a post with a slider.
+
+The boat is on the home page only (`src/components/Boat.astro`). `boat.ts` reads the page, listens and draws; `sailing.ts` is the boat itself, a J/24 in metres and seconds, and `water.ts` the chart it sails by. Neither of those two knows of the page, so they are tested without a browser.
