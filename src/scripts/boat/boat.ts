@@ -1,6 +1,6 @@
 // A very small boat, on a sea that runs with its wind. It goes where the paper is touched, and about by itself when it is left
-// alone. Everything that moves is moved by `frame`, and time passes only there: when the boat is paused, for anyone who
-// prefers less motion, or in a hidden tab, it stands still.
+// alone. Everything that moves is moved by `frame`, and time passes only there: for anyone who prefers less motion, or
+// in a hidden tab, it stands still.
 
 import { ask, drop, isAsking, type Found } from './ask.ts';
 import { drawBoat, drawSea, drawWake, hideBoat, showBoat, sizeCanvases } from './drawing.ts';
@@ -22,7 +22,6 @@ const { min, max, sin, hypot, floor, PI } = Math;
 const RAD = PI / 180;
 
 const helm = document.querySelector<HTMLButtonElement>('.helm')!;
-const pause = document.querySelector<HTMLButtonElement>('.pause')!;
 const status = document.querySelector('[role="status"]')!;
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -46,28 +45,27 @@ let wish: Target | null = null;   // where it is wanted, until there is a way
 let sent = false;                 // whether it lies where someone has sent it
 const wake = new Wake();
 
-let paused = recall('localStorage', 'paused') === '1';
 let clock = 0;                    // seconds that have passed
 let leaves = Infinity;            // when it next sets off by itself
 let last: number | null = null;   // when the last frame was
 let unseen = 0;                   // seconds of the sea not drawn yet
 let request = 0;
 
-const isMoving = () => !paused && !still.matches;
+const isMoving = () => !still.matches;
 
 // A browser may be set to keep nothing. Then the page forgets.
 
-function recall(store: 'localStorage' | 'sessionStorage', key: string): string | null {
+function recall(key: string): string | null {
   try {
-    return window[store].getItem(key);
+    return sessionStorage.getItem(key);
   } catch {
     return null;
   }
 }
 
-function remember(store: 'localStorage' | 'sessionStorage', key: string, value: string) {
+function remember(key: string, value: string) {
   try {
-    window[store].setItem(key, value);
+    sessionStorage.setItem(key, value);
   } catch {}
 }
 
@@ -174,7 +172,7 @@ async function go(target: Target): Promise<Found> {
 
 /** The first time, it sails in from an edge. */
 async function arrive() {
-  remember('sessionStorage', 'arrived', '1');
+  remember('arrived', '1');
   if (isMoving() && !voyage && !isAsking()) await command({ do: 'arrive' });
   showBoat();
 }
@@ -218,10 +216,8 @@ addEventListener('keydown', ({ key }) => { if (key === 'Escape' && voyage) lie(v
 
 // Stopping and starting
 
-/** What moves by itself can be stopped, as it is, in the middle of anything. It stays stopped on the next visit. */
+/** Someone may come to prefer less motion while the page is open. */
 function settle() {
-  pause.hidden = still.matches;
-  pause.textContent = paused ? 'Resume' : 'Pause';
   cancelAnimationFrame(request);
   last = null;
   if (isMoving()) {
@@ -229,16 +225,9 @@ function settle() {
     if (!voyage) moveOn();
     return;
   }
-  drop();
-  const isOffPage = boat.x < 0 || boat.y < 0 || boat.x > view.width || boat.y > view.height;
-  if (still.matches || isOffPage) lie(voyage?.spot ?? boat);
+  lie(voyage?.spot ?? boat);
 }
 
-pause.addEventListener('click', () => {
-  paused = !paused;
-  remember('localStorage', 'paused', paused ? '1' : '0');
-  settle();
-});
 still.addEventListener('change', settle);
 
 // What lies still has to change colour too.
@@ -262,7 +251,7 @@ new ResizeObserver(() => {
 
 lie(view.home);
 settle();
-const arrives = isMoving() && !recall('sessionStorage', 'arrived');
+const arrives = isMoving() && !recall('arrived');
 if (arrives) {
   leaves = Infinity;
   hideBoat();
