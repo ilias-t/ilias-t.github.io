@@ -6,6 +6,7 @@ import { blurb, siteName } from '../data/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getPosts } from '../lib/posts';
 
+const NEWEST = 6; // the rest are a page away, so that the boat keeps some water
 const posts = await getPosts();
 ---
 
@@ -15,8 +16,15 @@ const posts = await getPosts();
     <p>{blurb}</p>
     <Boat />
   </header>
-  <h2 class="unseen">Made and written</h2>
-  <PostList posts={posts} />
+  <h2 class="unseen">Writing</h2>
+  <PostList posts={posts.slice(0, NEWEST)} />
+  {
+    posts.length > NEWEST && (
+      <nav aria-label="More writing" data-brackets>
+        <a href="/blog/">All posts</a>
+      </nav>
+    )
+  }
   <footer slot="footer">
     <ProfileLinks />
   </footer>
@@ -50,6 +58,13 @@ const posts = await getPosts();
   p {
     color: var(--quiet);
     text-wrap: balance;
+  }
+
+  nav {
+    justify-content: center;
+    margin-block-start: var(--space-part);
+    color: var(--quiet);
+    font-size: var(--size-note);
   }
 
   header > :global(.helm) {

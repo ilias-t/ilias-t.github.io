@@ -1,0 +1,31 @@
+---
+import type { Post } from '../lib/post-rules';
+import ExternalLinkIcon from './ExternalLinkIcon.astro';
+
+interface Props {
+  post: Post;
+}
+
+const { title, draft, href, host } = Astro.props.post;
+---
+
+<a href={href}>
+  {title}
+  {
+    host && (
+      <>
+        <ExternalLinkIcon />
+        <span class="unseen"> on {host}</span>
+      </>
+    )
+  }
+</a>
+{draft && <small>Draft</small>}
+
+<style>
+  small {
+    align-self: center;
+    margin-inline-start: var(--space-block);
+    color: var(--quiet);
+  }
+</style>

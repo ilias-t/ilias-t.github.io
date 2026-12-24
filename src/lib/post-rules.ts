@@ -52,6 +52,17 @@ function toPost<Entry extends PostEntry>(entry: Entry): Post<Entry> {
   };
 }
 
+/** The posts of each year, both in the order they came in. */
+export function byYear<P extends Pick<Post, 'date'>>(posts: P[]): { year: number; posts: P[] }[] {
+  const years = new Map<number, P[]>();
+  for (const post of posts) {
+    // Front matter dates are midnight UTC.
+    const year = post.date.getUTCFullYear();
+    years.set(year, [...(years.get(year) ?? []), post]);
+  }
+  return [...years].map(([year, posts]) => ({ year, posts }));
+}
+
 /** Newest first. */
 export function buildPosts<Entry extends PostEntry>(entries: Entry[]): Post<Entry>[] {
   return entries

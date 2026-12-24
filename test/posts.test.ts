@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { buildPosts, hostOf, type PostEntry } from '../src/lib/post-rules.ts';
+import { buildPosts, byYear, hostOf, type PostEntry } from '../src/lib/post-rules.ts';
 
 const local = (id: string, date: string, draft = false): PostEntry => ({
   id,
@@ -43,6 +43,13 @@ test('posts of both kinds sort newest first', () => {
   const entries = [local('old', '2025-01-01'), external('new', '2026-01-01'), local('mid', '2025-06-01')];
 
   assert.deepEqual(ids(entries), ['new', 'mid', 'old']);
+});
+
+test('posts are grouped by the year of their date, newest first', () => {
+  const posts = buildPosts([local('a', '2025-01-01'), local('b', '2026-12-31'), local('c', '2025-12-31')]);
+  const years = byYear(posts).map(({ year, posts }) => [year, posts.map((post) => post.title)]);
+
+  assert.deepEqual(years, [[2026, ['b']], [2025, ['c', 'a']]]);
 });
 
 test('local posts link here and external posts link away', () => {
