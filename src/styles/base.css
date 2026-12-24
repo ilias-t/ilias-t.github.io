@@ -11,7 +11,7 @@
   display: flow-root;
   overflow-x: clip; /* a .bleed is as wide as the window, scrollbar included */
   padding-block: calc(var(--head) + env(safe-area-inset-top, 0px)) calc(var(--foot) + env(safe-area-inset-bottom, 0px));
-  padding-inline: var(--margin) max(var(--margin), 100% - var(--margin) - var(--measure));
+  padding-inline: max(var(--margin), (100% - var(--measure)) / 2);
   background: var(--paper);
   color: var(--ink);
   font: var(--size-text) / var(--line) var(--mono);
@@ -20,12 +20,6 @@
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
-
-/* The column in the middle of the window, and what is wider than it reaching out evenly on both sides. */
-.page.centred { padding-inline: max(var(--margin), (100% - var(--measure)) / 2); }
-.centred .wide { margin-inline-start: calc(50% - min(100cqi - 2 * var(--margin), 1.5 * var(--measure)) / 2); }
-.centred .bleed { margin-inline-start: calc(50% - 50cqi); }
-.centred .bleed > :not(img, picture, svg, canvas, video, iframe) { margin-inline: max(var(--margin), (100% - var(--measure)) / 2); }
 
 /* A browser's own bars already keep a small window's page off the edge, so it opens two blocks down, not three. */
 @media (max-width: 40rem), (max-height: 30rem) {
@@ -161,7 +155,7 @@ summary { cursor: pointer; list-style: "+\2002"; }
 [open] > summary { list-style: "\2013\2002"; }
 summary.pressed { text-decoration: underline var(--stroke) var(--ink); text-underline-offset: 0.3em; }
 
-/* A side note goes to the margin when there is one: beside a centred column that takes a window this wide. */
+/* A side note goes to the margin when there is one: beside the column that takes a window this wide. */
 @media (min-width: 84rem) {
   aside {
     float: inline-end;
@@ -174,9 +168,9 @@ summary.pressed { text-decoration: underline var(--stroke) var(--ink); text-unde
 
 /* A figure wider than the column, and one as wide as the window. */
 .wide, .bleed { clear: both; }
-.wide { inline-size: min(100cqi - 2 * var(--margin), 1.5 * var(--measure)); }
-.bleed { inline-size: 100cqi; margin-inline-start: calc(-1 * var(--margin)); }
-.bleed > :not(img, picture, svg, canvas, video, iframe) { max-inline-size: var(--measure); margin-inline: var(--margin); }
+.wide { inline-size: min(100cqi - 2 * var(--margin), 1.5 * var(--measure)); margin-inline-start: calc(50% - min(100cqi - 2 * var(--margin), 1.5 * var(--measure)) / 2); }
+.bleed { inline-size: 100cqi; margin-inline-start: calc(50% - 50cqi); }
+.bleed > :not(img, picture, svg, canvas, video, iframe) { max-inline-size: var(--measure); margin-inline: max(var(--margin), (100% - var(--measure)) / 2); }
 
 /* A press. touch.ts puts .pressed on what a finger is on, from the frame it lands, so the browser's own flash goes where scripts run. */
 @media (scripting: enabled) { :is(a, button, summary, label) { -webkit-tap-highlight-color: transparent; } }

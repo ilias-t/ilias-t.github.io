@@ -30,7 +30,7 @@ The repository is public, so anyone can read a draft that is pushed.
 
 ## Add a link to something elsewhere
 
-A post, a repository or an answer on another site. Create `src/content/posts/<slug>.yaml`:
+A post on another site. Create `src/content/posts/<slug>.yaml`:
 
 ```yaml
 title: Post title
@@ -39,7 +39,7 @@ description: One sentence.
 url: https://example.com/post
 ```
 
-The home page lists these and the local posts together, newest first.
+The home page lists the newest six of these and the local posts together. From the seventh on it links to `/blog/`, which has them all by year.
 
 ## Change the blurb
 
