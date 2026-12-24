@@ -20,6 +20,8 @@ Copy `src/content/posts/template/` to `src/content/posts/<slug>/` and edit `inde
 
 Write plain Markdown and HTML. What an element is decides its size, face and space, so a post needs no classes or margins. The template shows a figure with a small interactive script, a side note (`<aside>`, placed before the paragraph it sits beside) and fenced code. For a figure wider than the column, add `class="wide"` or `class="bleed"`.
 
+A slider needs no class either, but under a finger it can stop between its steps (`src/scripts/finer.ts`), so a figure should draw any value.
+
 ## Add an external post
 
 Create `src/content/posts/<slug>.yaml`:
@@ -37,6 +39,10 @@ Edit `blurb` in `src/data/site.ts`.
 
 ## Styles
 
-`src/styles/` holds the design system, loaded in this order by `BaseLayout.astro`: `fonts.css`, `tokens.css` (sizes and space), `palette.css` (colour), `base.css` (elements). `code-theme.ts` colours code from the palette. Fonts and their licence are in `public/fonts/`.
+`src/styles/` holds the design system, loaded in this order by `BaseLayout.astro`: `fonts.css`, `tokens.css` (sizes and space), `palette.css` (colour), `base.css` (elements), `brackets.css` (links as they stand up). `code-theme.ts` colours code from the palette. Fonts and their licence are in `public/fonts/`.
 
-To swap the palette, replace `palette.css` with one that defines the same custom properties: `--paper`, `--ink`, `--quiet`, `--rule` and `--accent`, plus `--keyword`, `--string` and `--value` for code.
+To swap the palette, replace `palette.css` with one that defines the same custom properties: `--paper`, `--ink`, `--quiet`, `--rule` and `--accent`, plus `--keyword`, `--string` and `--value` for code. Copy its two papers to `theme-color` in `BaseLayout.astro`.
+
+## Scripts
+
+`src/scripts/` holds what every page shares; without it the pages still work. `touch.ts` marks what a finger is on. `brackets.ts` stands up the links in anything marked `data-brackets`, and shows the link you left by when you come back. `finer.ts` loads only on a post with a slider.
