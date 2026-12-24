@@ -13,6 +13,7 @@ export interface Post<Entry extends PostEntry = PostEntry> {
   title: string;
   date: Date;
   description: string;
+  draft: boolean;
   href: string;
   /** Where an external post is published; `null` for posts on this site. */
   host: string | null;
@@ -37,6 +38,7 @@ function toPost<Entry extends PostEntry>(entry: Entry): Post<Entry> {
     title: data.title,
     date: data.date,
     description: data.description,
+    draft: data.kind === 'local' && data.draft,
     href: data.kind === 'external' ? data.url : `/blog/${id}/`,
     host: data.kind === 'external' ? hostOf(data.url) : null,
     entry,
@@ -44,12 +46,8 @@ function toPost<Entry extends PostEntry>(entry: Entry): Post<Entry> {
 }
 
 /** Newest first. */
-export function buildPosts<Entry extends PostEntry>(
-  entries: Entry[],
-  { includeDrafts }: { includeDrafts: boolean },
-): Post<Entry>[] {
+export function buildPosts<Entry extends PostEntry>(entries: Entry[]): Post<Entry>[] {
   return entries
-    .filter(({ data }) => includeDrafts || data.kind === 'external' || !data.draft)
     .map(toPost)
     .sort((a, b) => b.date.getTime() - a.date.getTime() || a.title.localeCompare(b.title));
 }

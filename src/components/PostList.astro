@@ -12,7 +12,7 @@ const { posts } = Astro.props;
 
 <ul class="posts" data-brackets>
   {
-    posts.map(({ title, date, href, host }) => (
+    posts.map(({ title, date, draft, href, host }) => (
       <li>
         <a href={href}>
           {title}
@@ -23,7 +23,7 @@ const { posts } = Astro.props;
             </>
           )}
         </a>
-        <FormattedDate date={date} />
+        <FormattedDate date={date} draft={draft} />
       </li>
     ))
   }

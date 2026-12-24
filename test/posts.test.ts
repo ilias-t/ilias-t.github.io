@@ -20,8 +20,7 @@ const external = (id: string, date: string): PostEntry => ({
   },
 });
 
-const ids = (entries: PostEntry[], includeDrafts: boolean) =>
-  buildPosts(entries, { includeDrafts }).map((post) => post.entry.id);
+const ids = (entries: PostEntry[]) => buildPosts(entries).map((post) => post.entry.id);
 
 test('hostOf keeps subdomains and drops only a leading www', () => {
   assert.equal(hostOf('https://www.moonbounce.ai/blog/what-is-art'), 'moonbounce.ai');
@@ -29,24 +28,20 @@ test('hostOf keeps subdomains and drops only a leading www', () => {
   assert.equal(hostOf('https://wwwexample.com'), 'wwwexample.com');
 });
 
-test('drafts are listed only when asked for', () => {
-  const entries = [local('draft', '2026-01-02', true), local('done', '2026-01-01')];
+test('only a draft is marked as one', () => {
+  const entries = [local('draft', '2026-01-03', true), local('done', '2026-01-02'), external('away', '2026-01-01')];
 
-  assert.deepEqual(ids(entries, false), ['done']);
-  assert.deepEqual(ids(entries, true), ['draft', 'done']);
+  assert.deepEqual(buildPosts(entries).map((post) => post.draft), [true, false, false]);
 });
 
 test('posts of both kinds sort newest first', () => {
   const entries = [local('old', '2025-01-01'), external('new', '2026-01-01'), local('mid', '2025-06-01')];
 
-  assert.deepEqual(ids(entries, false), ['new', 'mid', 'old']);
+  assert.deepEqual(ids(entries), ['new', 'mid', 'old']);
 });
 
 test('local posts link here and external posts link away', () => {
-  const [away, here] = buildPosts(
-    [local('here', '2025-01-01'), external('away', '2026-01-01')],
-    { includeDrafts: false },
-  );
+  const [away, here] = buildPosts([local('here', '2025-01-01'), external('away', '2026-01-01')]);
 
   assert.deepEqual([here.href, here.host], ['/blog/here/', null]);
   assert.deepEqual([away.href, away.host], ['https://www.example.com/away', 'example.com']);
@@ -57,6 +52,6 @@ test('a post in the wrong kind of file is rejected', () => {
   const misplacedExternal = { ...external('b', '2026-01-01'), filePath: 'b/index.mdx' };
 
   for (const entry of [misplacedLocal, misplacedExternal]) {
-    assert.throws(() => buildPosts([entry], { includeDrafts: false }), /external posts are/);
+    assert.throws(() => buildPosts([entry]), /external posts are/);
   }
 });

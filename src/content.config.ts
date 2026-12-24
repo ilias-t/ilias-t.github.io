@@ -1,6 +1,7 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { showDrafts } from './lib/drafts';
 
 const shared = {
   title: z.string().min(1),
@@ -17,8 +18,20 @@ const local = z
   .strictObject({ ...shared, draft: z.boolean().default(false) })
   .transform((data) => ({ kind: 'local' as const, ...data }));
 
+const files = glob({ base: './src/content/posts', pattern: ['*/index.mdx', '*.yaml'] });
+
 const posts = defineCollection({
-  loader: glob({ base: './src/content/posts', pattern: ['*/index.mdx', '*.yaml'] }),
+  // A hidden draft is left out here, not only off the lists: the pictures of any loaded post reach dist.
+  loader: {
+    ...files,
+    async load(context) {
+      await files.load(context);
+      if (showDrafts) return;
+      for (const [id, { data }] of context.store.entries()) {
+        if (data.draft) context.store.delete(id);
+      }
+    },
+  },
   schema: z.union([external, local]),
 });
 

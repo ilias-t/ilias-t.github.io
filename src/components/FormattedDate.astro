@@ -1,12 +1,14 @@
 ---
 interface Props {
   date: Date;
+  /** Says "Draft" before the date, on a post that is not published yet. */
+  draft?: boolean;
 }
 
-const { date } = Astro.props;
+const { date, draft = false } = Astro.props;
 
 // Front matter dates are midnight UTC; any other zone could show the day before.
 const label = date.toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
 ---
 
-<time datetime={date.toISOString().slice(0, 10)}>{label}</time>
+<time datetime={date.toISOString().slice(0, 10)}>{draft && 'Draft · '}{label}</time>
