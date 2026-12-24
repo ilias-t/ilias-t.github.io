@@ -1,0 +1,42 @@
+/* The brackets drawn by brackets.ts. Each half of a link's rule is one stroke on a longer path: along under the words, up, and
+   in, as a bracket is drawn. Lying and standing are two places on that path, and the stroke slides between them. */
+.bracketed { text-decoration-line: none; }
+.standing:focus-visible { outline: none; } /* the brackets are the focus ring */
+
+/* Until the mouse is sure, the rule stays as it was. */
+.parting:hover { text-decoration-color: var(--rule); text-decoration-thickness: var(--stroke); transition: none; }
+
+.brackets {
+  position: absolute;
+  inset-block-start: 0;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: visible;
+  pointer-events: none;
+  fill: none;
+  stroke: var(--rule);
+  stroke-width: var(--stroke);
+  forced-color-adjust: none;
+  transition: stroke var(--duration) var(--easing);
+}
+
+.brackets path {
+  stroke-dasharray: var(--length) 9999px;
+  stroke-dashoffset: calc(-1 * var(--from));
+  transition: stroke-dasharray calc(1.5 * var(--duration)) var(--easing), stroke-dashoffset calc(1.5 * var(--duration)) var(--easing);
+}
+
+.standing .brackets { stroke: var(--ink); }
+.standing .brackets path { stroke-dasharray: var(--bracket) 9999px; stroke-dashoffset: 0px; }
+.pressed .brackets { transition: none; }
+
+/* From the keyboard and from a finger they are twice as heavy. Half a pixel keeps a doubled stroke on the grid. */
+.standing:is(:focus-visible, .pressed) .brackets path { stroke-width: calc(2 * var(--stroke)); transform: translate(0.5px, 0.5px); }
+@media (hover: none) {
+  .standing.followed .brackets path { stroke-width: calc(2 * var(--stroke)); transform: translate(0.5px, 0.5px); }
+}
+
+/* The arrow on a link to another site goes out through the gap in its box, and the box's own edge cuts it off.
+   It comes back slower than it left, once the eye has found its place again. */
+.arrow { transition: translate calc(3 * var(--duration)) var(--easing); }
+.followed .arrow { translate: 12px -12px; transition: translate var(--duration) cubic-bezier(0.4, 0, 1, 1); } /* in the drawing's own units: ten to the box */

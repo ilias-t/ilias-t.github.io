@@ -1,0 +1,52 @@
+---
+import type { Post } from '../lib/post-rules';
+import ExternalLinkIcon from './ExternalLinkIcon.astro';
+
+interface Props {
+  posts: Post[];
+}
+
+const { posts } = Astro.props;
+---
+
+<ul class="posts" data-brackets>
+  {
+    posts.map(({ title, draft, href, host }) => (
+      <li>
+        <a href={href}>
+          {title}
+          {host && (
+            <>
+              <ExternalLinkIcon />
+              <span class="unseen"> on {host}</span>
+            </>
+          )}
+        </a>
+        {draft && <small>Draft</small>}
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  /* A row is no wider than the longest title, so that beside the list there is paper to tap. */
+  ul {
+    justify-content: center;
+  }
+
+  li {
+    display: flex;
+    justify-content: center;
+  }
+
+  /* Outside the line, so that the words are what is centered. */
+  li :global(.away) {
+    margin-inline-end: -1.1em;
+  }
+
+  small {
+    align-self: center;
+    margin-inline-start: var(--space-block);
+    color: var(--quiet);
+  }
+</style>

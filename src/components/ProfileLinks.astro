@@ -1,0 +1,45 @@
+---
+import { profiles } from '../data/profiles';
+---
+
+<nav aria-label="Profiles" data-brackets>
+  <ul>
+    {
+      profiles.map(({ label, url }) => (
+        <li>
+          <a href={url} rel="me">
+            {label}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+
+<style>
+  /* Kept back: the second ink and the small size. Active, a link comes forward. */
+  nav {
+    margin-block-end: 0;
+    color: var(--quiet);
+    font-size: var(--size-note);
+  }
+
+  nav,
+  ul {
+    justify-content: center;
+  }
+
+  ul {
+    column-gap: calc(1.5 * var(--space-block));
+  }
+
+  a:is(:focus-visible, :active, .pressed, .standing) {
+    color: var(--ink);
+  }
+
+  @media (hover: hover) {
+    a:hover {
+      color: var(--ink);
+    }
+  }
+</style>

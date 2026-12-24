@@ -1,0 +1,348 @@
+/* Write plain HTML inside .page. Sizes, faces and gaps follow from what each element is; "Space" below decides every gap. */
+*, ::before, ::after { box-sizing: border-box; }
+* { margin: 0; }
+
+:root { background: var(--paper); }
+
+/* A page is the body, or any box that should behave as one. Its padding leaves one column, one measure wide. */
+.page {
+  --head: var(--space-part);
+  --foot: var(--space-part);
+  display: flow-root;
+  overflow-x: clip; /* a .bleed is as wide as the window, scrollbar included */
+  padding-block: calc(var(--head) + env(safe-area-inset-top, 0px)) calc(var(--foot) + env(safe-area-inset-bottom, 0px));
+  padding-inline: var(--margin) max(var(--margin), 100% - var(--margin) - var(--measure));
+  background: var(--paper);
+  color: var(--ink);
+  font: var(--size-text) / var(--line) var(--mono);
+  font-synthesis: none;
+  overflow-wrap: break-word;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* The column in the middle of the window, and what is wider than it reaching out evenly on both sides. */
+.page.centred { padding-inline: max(var(--margin), (100% - var(--measure)) / 2); }
+.centred .wide { margin-inline-start: calc(50% - min(100cqi - 2 * var(--margin), 1.5 * var(--measure)) / 2); }
+.centred .bleed { margin-inline-start: calc(50% - 50cqi); }
+.centred .bleed > :not(img, picture, svg, canvas, video, iframe) { margin-inline: max(var(--margin), (100% - var(--measure)) / 2); }
+
+/* A browser's own bars already keep a small window's page off the edge, so it opens two blocks down, not three. */
+@media (max-width: 40rem), (max-height: 30rem) {
+  .page { --head: var(--space-break); }
+}
+
+/* A page's own footer is at the foot of the window while the page is short, and at the end of the page once it is long.
+   Measured with a phone's bars showing (svh), it is in the first screen and does not move when they go. */
+.page:has(> footer) {
+  --foot: var(--space-break);
+  display: flex;
+  flex-direction: column;
+  min-block-size: 100svh;
+
+  & > footer { margin-block-start: auto; padding-block-start: var(--space-break); }
+}
+
+/* Type */
+
+h1, h2, h3, h4, h5, h6 {
+  font: inherit;
+  font-family: var(--mono);
+  line-height: round(var(--leading-title) * 1em, 1px);
+  text-wrap: balance;
+}
+
+h1 {
+  margin-inline-start: -0.03em; /* sets the first letter, not its side bearing, on the margin */
+  font-size: var(--size-title);
+}
+
+h2 { font-size: var(--size-heading); }
+
+.prose, p, ul, ol, dl, blockquote, table, aside, details, figcaption { font-family: var(--prose); text-wrap: pretty; }
+nav, nav ul, .posts, .control, dt, th, legend, label, summary, output, time { font-family: var(--mono); }
+
+pre, aside, figcaption, caption, th, sup, sub, [data-footnotes] {
+  font-size: var(--size-note);
+  line-height: round(var(--leading-text) * 1em, 1px);
+}
+
+aside, figcaption, caption, time, th, [data-footnotes] { color: var(--quiet); }
+time { white-space: nowrap; }
+
+strong, em, b, th { font-weight: inherit; font-style: italic; }
+th { font-style: normal; }
+
+code, kbd, samp { font-family: var(--mono); font-size: inherit; font-feature-settings: "zero"; }
+code, kbd, samp, i, em, sup, sub { line-height: 1; } /* so another face or a raised figure never pushes a line apart */
+
+/* Space
+   A margin here is the space a thing asks for. Between neighbours the larger one wins and they never add up: CSS collapses
+   them, through any depth of wrappers, islands, hidden and empty elements. A heading gives half a block back, to sit near
+   what it heads; so does a question above its open answer. :where() keeps all of it weaker than one class of your own. */
+
+:where(p, ul, ol, dl, blockquote, details, fieldset, form, nav, aside, label, .control, .row) { margin-block: var(--space-block); }
+:where(li, li:not(:has(> :is(p, h2, h3, h4))) > :is(ul, ol)) { margin-block: var(--space-near); }
+:where(dt) { margin-block-start: var(--space-near); }
+:where(h1, h2, h3, h4, h5, h6) + :where(div) { margin-block-start: var(--space-block); }
+
+:where(figure, pre, table, hr, p:has(> :is(img, picture):only-child)) { margin-block: var(--space-break); }
+:where(h3, h4, h5, h6) { margin-block-start: var(--space-break); }
+:where(h1, h2, header:has(> h1 + time), .page :is(main, footer), [data-footnotes]) { margin-block-start: var(--space-part); }
+:where(h1, h2, h3, h4, h5, h6, header:has(> h1 + time), [open] > summary) { margin-block-end: calc(-1 * var(--space-near)); }
+:where(header:has(> h1 + time) > *) { margin-block: 0; }
+
+:where(.page, main, article, section, div, figure, blockquote, details, astro-island, astro-slot) > :where(img, picture, svg, canvas, video, iframe) {
+  display: block;
+  margin-block: var(--space-break);
+}
+
+:where(div:not(.page):has(> :is(button, input, select, textarea, label, .control))) { margin-block: var(--space-block); }
+:where(div:not(.page):has(> :is(svg, canvas, video, iframe))) { margin-block: var(--space-break); }
+
+/* In a small window a post begins nearer to the name above it, so its figure is in the first screen. */
+@media (max-width: 40rem), (max-height: 30rem) {
+  :where(nav + main) { margin-block-start: var(--space-break); }
+  :where(nav + main :is(h1, header:has(> h1 + time))) { margin-block-start: 0; }
+}
+
+/* A set is a thing made of parts: a drawing, its controls, its caption. It is spaced by gaps: what can share a line does,
+   the rest takes a line each. Figures and forms are sets, and so is any div that holds controls or a drawing and no text. */
+:where(figure, form, fieldset, .row, div:not(.page):has(> :is(button, input, select, textarea, label, .control, svg, canvas, video, iframe)):not(:has(> :is(p:not(.control), h2, h3, h4, ul, ol, dl, blockquote, pre, table, figure, details, aside, hr)))) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: max(var(--space-near), 2 * var(--reach)) var(--space-near);
+
+  & > :where(*, :is(astro-island, astro-slot) > *) { flex: 1 1 100%; min-inline-size: 0; margin-block: 0; }
+  & > :where(button, input, select, output, a, img, picture, label:has([type="checkbox"], [type="radio"])) { flex: 0 1 auto; }
+}
+
+/* The first and last things on a page, at any depth, and in a box that keeps its margins in, leave the edge to the box. */
+:where(.page :not(.page :nth-child(n + 2 of :not(script, style, link, template, [hidden], .unseen, .sr-only, p:empty)), .page :nth-child(n + 2 of :not(script, style, link, template, [hidden], .unseen, .sr-only, p:empty)) *)),
+:where(aside, figcaption, td, th) > :where(:first-child) { margin-block-start: 0; }
+:where(.page :not(.page :nth-last-child(n + 2 of :not(script, style, link, template, [hidden], .unseen, .sr-only, p:empty)), .page :nth-last-child(n + 2 of :not(script, style, link, template, [hidden], .unseen, .sr-only, p:empty)) *)),
+:where(aside, figcaption, td, th) > :where(:last-child) { margin-block-end: 0; }
+
+/* Things in the text */
+
+ul, ol, blockquote, details { padding-inline-start: var(--space-block); }
+dd { margin-inline-start: var(--space-block); }
+ul { list-style: "\2013\2002"; }
+
+hr { inline-size: var(--space-part); border: 0; border-block-start: var(--stroke) solid var(--rule); }
+
+pre { overflow-x: auto; tab-size: 2; }
+pre, table { overscroll-behavior-x: contain; } /* reaching the end moves nothing else, and is never the browser's swipe back */
+
+table {
+  display: block; /* so a table too wide for the column scrolls inside it */
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+caption { caption-side: bottom; max-inline-size: calc(100cqi - 2 * var(--margin)); padding-block-start: var(--space-near); text-align: start; }
+th, td { padding: calc(var(--space-near) / 2) var(--space-block) calc(var(--space-near) / 2) 0; text-align: start; vertical-align: baseline; }
+thead th { vertical-align: bottom; }
+:is(th, td):last-child { padding-inline-end: 0; }
+thead { border-block-end: var(--stroke) solid var(--rule); }
+
+/* On a phone, code and tables run off the edge of the glass, where a cut letter says there is more. */
+@media (max-width: 40rem) {
+  :where(pre, table) { margin-inline-end: calc(-1 * var(--margin)); padding-inline-end: var(--margin); }
+}
+
+img, video, svg { max-inline-size: 100%; block-size: auto; }
+img { vertical-align: middle; }
+canvas, video, iframe { inline-size: 100%; border: 0; }
+iframe:not([height]) { aspect-ratio: 16 / 9; block-size: auto; }
+
+summary { cursor: pointer; list-style: "+\2002"; }
+[open] > summary { list-style: "\2013\2002"; }
+summary.pressed { text-decoration: underline var(--stroke) var(--ink); text-underline-offset: 0.3em; }
+
+/* A side note goes to the margin when there is one: beside a centred column that takes a window this wide. */
+@media (min-width: 84rem) {
+  aside {
+    float: inline-end;
+    clear: inline-end;
+    inline-size: 16rem;
+    margin-block: calc(1.1 * (var(--size-text) - var(--size-note))) var(--space-block); /* its first line sits on the next paragraph's */
+    margin-inline-end: calc(-16rem - var(--space-part));
+  }
+}
+
+/* A figure wider than the column, and one as wide as the window. */
+.wide, .bleed { clear: both; }
+.wide { inline-size: min(100cqi - 2 * var(--margin), 1.5 * var(--measure)); }
+.bleed { inline-size: 100cqi; margin-inline-start: calc(-1 * var(--margin)); }
+.bleed > :not(img, picture, svg, canvas, video, iframe) { max-inline-size: var(--measure); margin-inline: var(--margin); }
+
+/* A press. touch.ts puts .pressed on what a finger is on, from the frame it lands, so the browser's own flash goes where scripts run. */
+@media (scripting: enabled) { :is(a, button, summary, label) { -webkit-tap-highlight-color: transparent; } }
+a, button, summary, label { touch-action: manipulation; } /* two quick presses are two presses, not a zoom. A pinch still zooms */
+
+/* Links. A link is ink on a rule. Active, the rule takes ink and doubles. */
+
+a {
+  color: inherit;
+  text-decoration: underline var(--stroke) var(--rule);
+  text-underline-offset: 0.3em;
+  transition: text-decoration var(--duration) var(--easing);
+}
+
+a:is(:focus-visible, :active, .pressed) {
+  text-decoration-color: var(--ink);
+  text-decoration-thickness: calc(2 * var(--stroke));
+}
+a.pressed { transition: none; }
+
+/* Only for a mouse: a finger would leave the last thing it touched active. */
+@media (hover: hover) {
+  a:hover {
+    text-decoration-color: var(--ink);
+    text-decoration-thickness: calc(2 * var(--stroke));
+  }
+}
+
+a[aria-current] { text-decoration-line: none; }
+
+:focus-visible {
+  outline: calc(2 * var(--stroke)) solid var(--ink);
+  outline-offset: calc(2 * var(--stroke));
+}
+
+::selection { background: var(--ink); color: var(--paper); }
+
+/* Phones lay their own tint over a selection, and some leave the letters the colour they were. A tone is safe either way. */
+@media (hover: none) {
+  ::selection { background: color-mix(in oklab, var(--ink) 22%, var(--paper)); color: var(--ink); }
+}
+
+/* The mark of a link that leaves the site. */
+.away {
+  width: 0.6em;
+  height: 0.6em;
+  margin-inline-start: 0.5em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--stroke);
+}
+
+/* A row of links, and a list of posts. Targets reach past their line without pushing anything apart. */
+nav, nav ul { display: flex; flex-wrap: wrap; gap: calc(2 * var(--reach)) var(--space-block); }
+.posts { display: grid; gap: calc(2 * var(--reach)); }
+nav ul, .posts { padding: 0; list-style: none; }
+:is(nav, .posts) :is(ul, li) { margin: 0; }
+:is(nav, .posts) a { position: relative; display: block; padding-block: var(--reach); margin-block: calc(-1 * var(--reach)); }
+
+/* For a finger the whole row of a post is its link. A short name, and a note's number, reach as far as it needs. */
+@media (pointer: coarse) {
+  .posts li { position: relative; }
+  .posts li > a { position: static; }
+  .posts li > a::after { content: ""; position: absolute; inset: calc(-1 * var(--reach)) 0; }
+  nav a::after { content: ""; position: absolute; inset: 0 min(0px, (100% - var(--target)) / 2); }
+
+  :is(sup, [data-footnotes]) a { position: relative; }
+  :is(sup, [data-footnotes]) a::after { content: ""; position: absolute; inset: 50% auto auto 50%; inline-size: var(--target); block-size: var(--target); translate: -50% -50%; }
+}
+
+/* A title with its date. */
+header:has(> h1 + time) { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; column-gap: var(--space-near); }
+
+/* Controls. In forced colours the palette already holds the system's colours, so ours are left alone. */
+
+label:has(input, select, textarea), .control { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-near); }
+label:has([type="checkbox"], [type="radio"]) { margin-inline-end: var(--space-near); } /* so its box is nearer to it than the next one is */
+
+label, summary { position: relative; isolation: isolate; }
+:is(label, summary)::before { content: ""; position: absolute; z-index: -1; inset: calc(-1 * var(--reach)) 0; }
+
+:is(label, .control) output { min-inline-size: 4ch; margin-inline-start: auto; text-align: end; }
+
+fieldset { min-inline-size: 0; padding: 0; border: 0; }
+legend { padding: 0; margin-block-end: var(--space-near); }
+
+input, select, textarea, button { font: inherit; font-family: var(--mono); color: inherit; accent-color: var(--accent); forced-color-adjust: none; }
+
+button, select, textarea, input:not([type="range"], [type="checkbox"], [type="radio"]) {
+  min-inline-size: 0;
+  min-block-size: var(--target);
+  padding: 0 var(--space-near);
+  background: var(--paper);
+  border: var(--stroke) solid var(--rule);
+  border-radius: 0;
+  transition: border-color var(--duration) var(--easing);
+}
+textarea { padding-block: var(--space-near); }
+label :is(textarea, input):not([type="number"], [type="checkbox"], [type="radio"]) { flex: 1 1 calc(12 * var(--step)); }
+:is(button, select, textarea, input):focus-visible { border-color: var(--ink); }
+@media (hover: hover) { :is(button, select, textarea, input):hover { border-color: var(--ink); } }
+
+button { cursor: pointer; }
+button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+
+[type="checkbox"], [type="radio"] {
+  inline-size: calc(2 * var(--step));
+  block-size: calc(2 * var(--step));
+  padding: calc(var(--step) / 2 - var(--stroke));
+  appearance: none;
+  border: var(--stroke) solid var(--rule);
+  cursor: pointer;
+}
+[type="radio"] { border-radius: 50%; }
+:is([type="checkbox"], [type="radio"]):checked { background: var(--ink) content-box; border-color: var(--ink); } /* on is ink, as in a pressed button */
+
+button.pressed, label.pressed > :is([type="checkbox"], [type="radio"]) {
+  border-color: var(--ink);
+  outline: var(--stroke) solid var(--ink);
+  outline-offset: calc(-2 * var(--stroke));
+  transition: none;
+}
+
+/* A slider's row belongs to the slider sideways and to the page up and down. finer.ts does the rest. */
+label:has([type="range"]) { touch-action: pan-y pinch-zoom; -webkit-user-select: none; user-select: none; }
+@media (pointer: coarse) { label:has([type="range"]) output { min-inline-size: 6ch; } } /* room for the finer figures, so the slider keeps its length as they come */
+
+[type="range"] {
+  touch-action: inherit;
+  min-inline-size: 0;
+  block-size: var(--target);
+  margin-block: calc(-1 * var(--reach));
+  appearance: none;
+  background: none;
+  cursor: pointer;
+}
+
+[type="range"]::-webkit-slider-runnable-track { height: 0; border-block-start: var(--stroke) solid var(--rule); }
+[type="range"]::-moz-range-track { height: 0; border-block-start: var(--stroke) solid var(--rule); }
+
+[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  width: var(--step);
+  height: calc(3 * var(--step));
+  margin-block-start: calc(-1.5 * var(--step) - var(--stroke) / 2);
+  border: calc(var(--step) / 2) solid var(--accent);
+}
+
+[type="range"]::-moz-range-thumb {
+  box-sizing: border-box;
+  width: var(--step);
+  height: calc(3 * var(--step));
+  border: calc(var(--step) / 2) solid var(--accent);
+  border-radius: 0;
+}
+
+/* While a finger holds it, its line takes ink, which can be seen on both sides of a thumb. */
+.held::-webkit-slider-runnable-track { border-color: var(--ink); }
+.held::-moz-range-track { border-color: var(--ink); }
+
+/* Heard, not seen. */
+.unseen, .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

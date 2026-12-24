@@ -1,0 +1,23 @@
+/* Prussian. The blue of an architect's drawing: ink by day, paper by night; brass marks the measurement.
+   Each line ends with the two colours in hex, then their contrast against paper. The browser's own bars take --paper from
+   here too (theme-color.ts), so this file is the whole palette. */
+:root {
+  --paper: light-dark(oklch(0.958 0.007 240), oklch(0.275 0.06 254)); /* #edf2f5  #112844 */
+  --ink: light-dark(oklch(0.2981 0.075 255), oklch(0.9267 0.012 235)); /* #102e52  #dfe8ee   12.1  12.0 */
+  --quiet: light-dark(oklch(0.4863 0.03 255), oklch(0.7506 0.012 235)); /* #546071  #a7afb5   5.7  6.7 */
+  --rule: light-dark(oklch(0.6069 0.03 255), oklch(0.5729 0.012 235)); /* #768494  #727a7e   3.4  3.4 */
+  --accent: light-dark(oklch(0.5338 0.11 75), oklch(0.7795 0.135 88)); /* #926208  #dbb142   4.7  7.4 */
+
+  /* Code only, applied by code-theme.ts */
+  --keyword: light-dark(oklch(0.4627 0.09 205), oklch(0.786 0.08 205)); /* #006771  #78c8d2   5.9  7.8 */
+  --string: light-dark(oklch(0.4657 0.09 150), oklch(0.7837 0.08 150)); /* #2f683e  #94c79e   5.9  7.7 */
+  --value: light-dark(oklch(0.48 0.09 70), oklch(0.7979 0.08 70)); /* #7e541b  #dfb584   5.9  7.9   numbers and constants */
+}
+
+@media (prefers-contrast: more) {
+  :root { --quiet: var(--ink); --rule: var(--ink); --keyword: var(--ink); --string: var(--ink); --value: var(--ink); }
+}
+
+@media (forced-colors: active) {
+  :root { --paper: Canvas; --ink: CanvasText; --quiet: CanvasText; --rule: CanvasText; --accent: Highlight; --keyword: CanvasText; --string: CanvasText; --value: CanvasText; }
+}

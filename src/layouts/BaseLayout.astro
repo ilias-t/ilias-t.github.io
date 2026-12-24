@@ -1,0 +1,83 @@
+---
+import { siteName } from '../data/site';
+import { themeColors } from '../lib/theme-color';
+import palette from '../styles/palette.css?raw';
+// The order matters: faces, sizes and space, colour, then the elements that use them.
+import '../styles/fonts.css';
+import '../styles/tokens.css';
+import '../styles/palette.css';
+import '../styles/base.css';
+import '../styles/brackets.css';
+
+interface Props {
+  title: string;
+  description: string;
+  type?: 'website' | 'article';
+  /** For pages with no address of their own, such as the 404. */
+  noindex?: boolean;
+}
+
+const { title, description, type = 'website', noindex = false } = Astro.props;
+const { light, dark } = themeColors(palette);
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content={light} media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content={dark} media="(prefers-color-scheme: dark)" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {
+      noindex ? (
+        <meta name="robots" content="noindex" />
+      ) : (
+        <>
+          <link rel="canonical" href={canonical} />
+          <meta property="og:url" content={canonical} />
+        </>
+      )
+    }
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content={siteName} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <link rel="preload" href="/fonts/libertinus-mono.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/libertinus-serif.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="alternate" type="application/rss+xml" title={siteName} href="/rss.xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+  </head>
+  {/* A post stands in the middle of a wide window. */}
+  <body class:list={['page', type === 'article' && 'centred']}>
+    <a class="skip-link unseen" href="#main">Skip to content</a>
+    <slot name="header">
+      <nav aria-label="Site" data-brackets><a href="/">{siteName}</a></nav>
+    </slot>
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <slot name="footer" />
+    <script>
+      import '../scripts/touch';
+      import '../scripts/brackets';
+    </script>
+  </body>
+</html>
+
+<style>
+  /* Shown in the page's top space while it has focus, so nothing moves. */
+  .skip-link:focus {
+    width: auto;
+    height: auto;
+    clip-path: none;
+    top: var(--space-near);
+    left: var(--margin);
+  }
+</style>
