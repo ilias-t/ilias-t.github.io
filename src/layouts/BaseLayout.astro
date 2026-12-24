@@ -54,7 +54,8 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <link rel="alternate" type="application/rss+xml" title={siteName} href="/rss.xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
   </head>
-  <body class="page">
+  {/* A post stands in the middle of a wide window. */}
+  <body class:list={['page', type === 'article' && 'centred']}>
     <a class="skip-link unseen" href="#main">Skip to content</a>
     <slot name="header">
       <nav aria-label="Site" data-brackets><a href="/">{siteName}</a></nav>

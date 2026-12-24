@@ -1,7 +1,7 @@
 import { getCollection } from 'astro:content';
 import { buildPosts } from './post-rules';
 
-/** Every published post, newest first. Drafts are included in `astro dev` only. */
+/** Every post, newest first. A hidden draft is not in the collection (see `content.config.ts`). */
 export async function getPosts() {
-  return buildPosts(await getCollection('posts'), { includeDrafts: import.meta.env.DEV });
+  return buildPosts(await getCollection('posts'));
 }

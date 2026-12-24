@@ -16,11 +16,17 @@ npm run build    # output in dist/
 
 ## Add a local post
 
-Copy `src/content/posts/template/` to `src/content/posts/<slug>/` and edit `index.mdx`. The folder name is the URL: `/blog/<slug>/`. Keep the components and scripts the post uses in the same folder. Remove `draft: true` to publish.
+Copy `src/content/posts/template/` to `src/content/posts/<slug>/` and edit `index.mdx`. The folder name is the URL: `/blog/<slug>/`. Keep the components and scripts the post uses in the same folder.
 
 Write plain Markdown and HTML. What an element is decides its size, face and space, so a post needs no classes or margins. The template shows a figure with a small interactive script, a side note (`<aside>`, placed before the paragraph it sits beside) and fenced code. For a figure wider than the column, add `class="wide"` or `class="bleed"`.
 
 A slider needs no class either, but under a finger it can stop between its steps (`src/scripts/finer.ts`), so a figure should draw any value.
+
+## Drafts
+
+`draft: true` hides a local post: `npm run dev` lists it, marked "Draft", and `npm run build` leaves it out, files and all.
+`DRAFTS=1 npm run build` builds with drafts for a private preview. To publish, delete the line or set it to `false`.
+The repository is public, so anyone can read a draft that is pushed.
 
 ## Add a link to something elsewhere
 

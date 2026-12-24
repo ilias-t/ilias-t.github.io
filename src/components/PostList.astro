@@ -11,7 +11,7 @@ const { posts } = Astro.props;
 
 <ul class="posts" data-brackets>
   {
-    posts.map(({ title, href, host }) => (
+    posts.map(({ title, draft, href, host }) => (
       <li>
         <a href={href}>
           {title}
@@ -22,6 +22,7 @@ const { posts } = Astro.props;
             </>
           )}
         </a>
+        {draft && <small>Draft</small>}
       </li>
     ))
   }
@@ -41,5 +42,11 @@ const { posts } = Astro.props;
   /* Outside the line, so that the words are what is centered. */
   li :global(.away) {
     margin-inline-end: -1.1em;
+  }
+
+  small {
+    align-self: center;
+    margin-inline-start: var(--space-block);
+    color: var(--quiet);
   }
 </style>
