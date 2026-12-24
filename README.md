@@ -28,9 +28,9 @@ A slider needs no class either, but under a finger it can stop between its steps
 `DRAFTS=1 npm run build` builds with drafts for a private preview. To publish, delete the line or set it to `false`.
 The repository is public, so anyone can read a draft that is pushed.
 
-## Add an external post
+## Add a link to something elsewhere
 
-Create `src/content/posts/<slug>.yaml`:
+A post, a repository or an answer on another site. Create `src/content/posts/<slug>.yaml`:
 
 ```yaml
 title: Post title
@@ -38,6 +38,8 @@ date: 2026-01-31
 description: One sentence.
 url: https://example.com/post
 ```
+
+The home page lists these and the local posts together, newest first.
 
 ## Change the blurb
 
@@ -47,8 +49,11 @@ Edit `blurb` in `src/data/site.ts`.
 
 `src/styles/` holds the design system, loaded in this order by `BaseLayout.astro`: `fonts.css`, `tokens.css` (sizes and space), `palette.css` (colour), `base.css` (elements), `brackets.css` (links as they stand up). `code-theme.ts` colours code from the palette. Fonts and their licence are in `public/fonts/`.
 
-To swap the palette, replace `palette.css` with one that defines the same custom properties: `--paper`, `--ink`, `--quiet`, `--rule` and `--accent`, plus `--keyword`, `--string` and `--value` for code. Copy its two papers to `theme-color` in `BaseLayout.astro`.
+To swap the palette, replace `palette.css`; every colour on the site, `theme-color` included, comes from it.
+It must give `--paper` (as `light-dark(…, …)`), `--ink`, `--quiet`, `--rule`, `--accent`, and for code `--keyword`, `--string` and `--value`.
 
 ## Scripts
 
 `src/scripts/` holds what every page shares; without it the pages still work. `touch.ts` marks what a finger is on. `brackets.ts` stands up the links in anything marked `data-brackets`, and shows the link you left by when you come back. `finer.ts` loads only on a post with a slider.
+
+The boat is on the home page only (`src/components/Boat.astro`). `boat.ts` reads the page, listens and draws; `sailing.ts` is the boat itself, a J/24 in metres and seconds, and `water.ts` the chart it sails by. Neither of those two knows of the page, so they are tested without a browser.

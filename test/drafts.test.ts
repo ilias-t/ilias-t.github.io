@@ -71,7 +71,7 @@ test('a DRAFTS=1 build has the draft, marked as one', () => {
 
   assert.match(page, /Fixture figure/);
   assert.match(page, /<time[^>]*>Draft · Jan 2000<\/time>/);
-  assert.match(read('index.html'), /Fixture title[^]*Draft · Jan 2000/);
+  assert.match(read('index.html'), /Fixture title[^]*<small[^>]*>Draft<\/small>/);
   assert.match(read('rss.xml'), /Fixture title/);
   assert.match(read('sitemap-0.xml'), new RegExp(slug));
   for (const own of ['fixture-style', 'fixture-script', '<title>fixture-picture']) {

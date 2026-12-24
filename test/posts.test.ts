@@ -28,6 +28,11 @@ test('hostOf keeps subdomains and drops only a leading www', () => {
   assert.equal(hostOf('https://wwwexample.com'), 'wwwexample.com');
 });
 
+test('hostOf calls a well-known site by its name', () => {
+  assert.equal(hostOf('https://github.com/ilias-t/agent-inbox'), 'GitHub');
+  assert.equal(hostOf('https://stackoverflow.com/a/31144242'), 'Stack Overflow');
+});
+
 test('only a draft is marked as one', () => {
   const entries = [local('draft', '2026-01-03', true), local('done', '2026-01-02'), external('away', '2026-01-01')];
 

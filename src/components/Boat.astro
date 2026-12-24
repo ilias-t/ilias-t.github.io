@@ -1,0 +1,96 @@
+---
+// A very small boat that sails to wherever the paper is touched. boat.ts moves it, by the numbers in sailing.ts.
+---
+
+<button class="helm" type="button" aria-describedby="helm-keys">
+  <span class="unseen">Sail the boat</span>
+  <svg class="boat" viewBox="-3.66 -3.66 7.32 7.32" aria-hidden="true" focusable="false">
+    <g transform="rotate(18)">
+      <path class="hull" d="M0-3.66C1.35-1.7 1.75 1.3.95 3.66H-.95C-1.75 1.3-1.35-1.7 0-3.66Z"></path>
+      <path class="sail" d="M0-1.5V3.1"></path>
+    </g>
+  </svg>
+</button>
+<span hidden id="helm-keys">Arrow keys send it across the page. Enter sends it out, and home again.</span>
+<span class="unseen" role="status"></span>
+<canvas class="wake" aria-hidden="true"></canvas>
+
+<script>
+  import '../scripts/boat';
+</script>
+
+<style>
+  /* The water is the whole page, and the wake lies under its words. */
+  :global(body) {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .wake {
+    position: absolute;
+    z-index: -1;
+    inset: 0 auto auto 0;
+    pointer-events: none;
+    color: var(--rule);
+  }
+
+  /* The boat lies at the end of its button and is moved from there. Neither is ever in the way of a hand. */
+  .helm {
+    display: grid;
+    place-items: center;
+    inline-size: var(--target);
+    padding: 0;
+    border: 0;
+    background: none;
+    pointer-events: none;
+  }
+
+  .boat {
+    inline-size: calc(3.75 * var(--step));
+    overflow: visible;
+  }
+
+  .hull {
+    fill: var(--ink);
+  }
+
+  .sail {
+    fill: var(--accent);
+    stroke: var(--accent);
+    stroke-width: 0.28;
+    stroke-linejoin: round;
+  }
+
+  .helm:focus-visible {
+    outline: none;
+  }
+
+  .helm:focus-visible .boat {
+    outline: calc(2 * var(--stroke)) solid var(--ink);
+    outline-offset: calc(2 * var(--step));
+    border-radius: 50%;
+  }
+
+  @media (min-width: 60rem) {
+    .boat {
+      inline-size: calc(4.5 * var(--step));
+    }
+  }
+
+  /* Without scripts it is a drawing, and not a control. */
+  @media (scripting: none) {
+    .helm {
+      visibility: hidden;
+    }
+
+    .boat {
+      visibility: visible;
+    }
+  }
+
+  @media print {
+    .wake {
+      display: none;
+    }
+  }
+</style>

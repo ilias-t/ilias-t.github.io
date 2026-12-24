@@ -1,22 +1,23 @@
-/* Ratio. Bookcloth green and its paper; brass marks the measurement. As Ilias liked it: only the rule is stronger.
-   Each line ends with the two colours in hex, then their contrast against paper. */
-:root, .palette-ratio {
-  --paper: light-dark(oklch(0.954 0.0045 143), oklch(0.285 0.033 177));   /* #eef1ee  #17302a   also theme-color, in BaseLayout.astro */
-  --ink: light-dark(oklch(0.285 0.033 177), oklch(0.9355 0.01 146));      /* #17302a  #e6ece6   12.4  11.7 */
-  --quiet: light-dark(oklch(0.4925 0.028 170), oklch(0.7625 0.0265 165)); /* #52675f  #a3b8ae   5.3  6.7 */
-  --rule: light-dark(oklch(0.605 0.026 166), oklch(0.58 0.037 171));      /* #74877e  #658277   3.3  3.4 */
-  --accent: light-dark(oklch(0.543 0.1305 64), oklch(0.8185 0.124 81));   /* #a35c00  #edbb5f   4.5  8.0 */
+/* Prussian. The blue of an architect's drawing: ink by day, paper by night; brass marks the measurement.
+   Each line ends with the two colours in hex, then their contrast against paper. The browser's own bars take --paper from
+   here too (theme-color.ts), so this file is the whole palette. */
+:root {
+  --paper: light-dark(oklch(0.958 0.007 240), oklch(0.275 0.06 254)); /* #edf2f5  #112844 */
+  --ink: light-dark(oklch(0.2981 0.075 255), oklch(0.9267 0.012 235)); /* #102e52  #dfe8ee   12.1  12.0 */
+  --quiet: light-dark(oklch(0.4863 0.03 255), oklch(0.7506 0.012 235)); /* #546071  #a7afb5   5.7  6.7 */
+  --rule: light-dark(oklch(0.6069 0.03 255), oklch(0.5729 0.012 235)); /* #768494  #727a7e   3.4  3.4 */
+  --accent: light-dark(oklch(0.5338 0.11 75), oklch(0.7795 0.135 88)); /* #926208  #dbb142   4.7  7.4 */
 
   /* Code only, applied by code-theme.ts */
-  --keyword: light-dark(oklch(0.45 0.085 235), oklch(0.81 0.07 230)); /* #185c7d  #92cae6 */
-  --string: light-dark(oklch(0.45 0.085 135), oklch(0.84 0.085 130)); /* #40602d  #b8d69c */
-  --value: light-dark(oklch(0.47 0.095 52), oklch(0.81 0.09 62));     /* #844a23  #ebb484   numbers and constants */
+  --keyword: light-dark(oklch(0.4627 0.09 205), oklch(0.786 0.08 205)); /* #006771  #78c8d2   5.9  7.8 */
+  --string: light-dark(oklch(0.4657 0.09 150), oklch(0.7837 0.08 150)); /* #2f683e  #94c79e   5.9  7.7 */
+  --value: light-dark(oklch(0.48 0.09 70), oklch(0.7979 0.08 70)); /* #7e541b  #dfb584   5.9  7.9   numbers and constants */
 }
 
 @media (prefers-contrast: more) {
-  :root, .palette-ratio { --quiet: var(--ink); --rule: var(--ink); --keyword: var(--ink); --string: var(--ink); --value: var(--ink); }
+  :root { --quiet: var(--ink); --rule: var(--ink); --keyword: var(--ink); --string: var(--ink); --value: var(--ink); }
 }
 
 @media (forced-colors: active) {
-  :root, .palette-ratio { --paper: Canvas; --ink: CanvasText; --quiet: CanvasText; --rule: CanvasText; --accent: Highlight; --keyword: CanvasText; --string: CanvasText; --value: CanvasText; }
+  :root { --paper: Canvas; --ink: CanvasText; --quiet: CanvasText; --rule: CanvasText; --accent: Highlight; --keyword: CanvasText; --string: CanvasText; --value: CanvasText; }
 }

@@ -15,13 +15,20 @@ export interface Post<Entry extends PostEntry = PostEntry> {
   description: string;
   draft: boolean;
   href: string;
-  /** Where an external post is published; `null` for posts on this site. */
+  /** Where an external post is, by name; `null` for posts on this site. */
   host: string | null;
   entry: Entry;
 }
 
+/** Sites better known by their name than by their address. */
+const siteNames: Record<string, string> = {
+  'github.com': 'GitHub',
+  'stackoverflow.com': 'Stack Overflow',
+};
+
 export function hostOf(url: string): string {
-  return new URL(url).hostname.replace(/^www\./, '');
+  const host = new URL(url).hostname.replace(/^www\./, '');
+  return siteNames[host] ?? host;
 }
 
 function toPost<Entry extends PostEntry>(entry: Entry): Post<Entry> {

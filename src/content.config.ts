@@ -18,7 +18,8 @@ const local = z
   .strictObject({ ...shared, draft: z.boolean().default(false) })
   .transform((data) => ({ kind: 'local' as const, ...data }));
 
-const files = glob({ base: './src/content/posts', pattern: ['*/index.mdx', '*.yaml'] });
+// The template is there to be copied, and is never a page itself.
+const files = glob({ base: './src/content/posts', pattern: ['!(template)/index.mdx', '*.yaml'] });
 
 const posts = defineCollection({
   // A hidden draft is left out here, not only off the lists: the pictures of any loaded post reach dist.
