@@ -7,6 +7,8 @@ export default defineConfig({
   site: 'https://iliastsangaris.com',
   // GitHub Pages serves each page as a directory index.
   trailingSlash: 'always',
+  // The home page lists the posts.
+  redirects: { '/blog/': '/' },
   integrations: [mdx(), sitemap()],
   markdown: { shikiConfig: { theme: codeTheme } },
 });

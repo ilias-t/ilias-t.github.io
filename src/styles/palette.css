@@ -10,7 +10,7 @@
   /* Code only, applied by code-theme.ts */
   --keyword: light-dark(oklch(0.45 0.085 235), oklch(0.81 0.07 230)); /* #185c7d  #92cae6 */
   --string: light-dark(oklch(0.45 0.085 135), oklch(0.84 0.085 130)); /* #40602d  #b8d69c */
-  --value: light-dark(oklch(0.47 0.095 52), oklch(0.81 0.09 62));     /* VAL   numbers and constants */
+  --value: light-dark(oklch(0.47 0.095 52), oklch(0.81 0.09 62));     /* #844a23  #ebb484   numbers and constants */
 }
 
 @media (prefers-contrast: more) {
