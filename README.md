@@ -41,7 +41,8 @@ Edit `blurb` in `src/data/site.ts`.
 
 `src/styles/` holds the design system, loaded in this order by `BaseLayout.astro`: `fonts.css`, `tokens.css` (sizes and space), `palette.css` (colour), `base.css` (elements), `brackets.css` (links as they stand up). `code-theme.ts` colours code from the palette. Fonts and their licence are in `public/fonts/`.
 
-To swap the palette, replace `palette.css` with one that defines the same custom properties: `--paper`, `--ink`, `--quiet`, `--rule` and `--accent`, plus `--keyword`, `--string` and `--value` for code. Copy its two papers to `theme-color` in `BaseLayout.astro`.
+To swap the palette, replace `palette.css`; every colour on the site, `theme-color` included, comes from it.
+It must give `--paper` (as `light-dark(…, …)`), `--ink`, `--quiet`, `--rule`, `--accent`, and for code `--keyword`, `--string` and `--value`.
 
 ## Scripts
 
