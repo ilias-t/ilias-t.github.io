@@ -1,5 +1,6 @@
 ---
 import Boat from '../components/Boat.astro';
+import PauseButton from '../components/PauseButton.astro';
 import PostList from '../components/PostList.astro';
 import ProfileLinks from '../components/ProfileLinks.astro';
 import { blurb, siteName } from '../data/site';
@@ -19,6 +20,7 @@ const posts = await getPosts();
   <PostList posts={posts} />
   <footer slot="footer">
     <ProfileLinks />
+    <PauseButton />
   </footer>
 </BaseLayout>
 

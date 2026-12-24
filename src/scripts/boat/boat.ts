@@ -1,129 +1,74 @@
-// The page's side of the boat: where the shores are, where the hand is, and drawing what sailing.ts works out.
-// Nothing runs unless the boat is moving or its wake is still fading.
+// A very small boat, on a sea that runs with its wind. It goes where the paper is touched, and about by itself when it is left
+// alone. Everything that moves is moved by `frame`, and time passes only there: when the boat is paused, for anyone who
+// prefers less motion, or in a hidden tab, it stands still.
 
-import { BEAT, boatAt, LENGTH, speedAt, TICK, type Boat } from './j24.ts';
-import { sail, type Passage } from './sailing.ts';
-import { chartWater, type Point, type Shore, type Water } from './water.ts';
+import { ask, drop, isAsking, type Found } from './ask.ts';
+import { drawBoat, drawSea, drawWake, hideBoat, showBoat, sizeCanvases } from './drawing.ts';
+import { onArrow, onTap } from './hands.ts';
+import { boatAt, TICK, type Boat } from './j24.ts';
+import { chartPage, look } from './page.ts';
+import type { Order, Route, Target } from './routes.ts';
+import { Wake } from './wake.ts';
+import type { Point } from './water.ts';
+import { Sea } from './waves.ts';
 
-const PACE = 10;            // ten seconds of sailing pass in one
-const BERTHS = [9, 12, 16]; // metres from words and edges at which it will stop, the nearest it can first
-const OPEN = 20;            // metres of room in which any boat can turn round
-const HOLDS = [0, 20];      // tenths of a second it may hold its course, if there is no room to turn yet
-const PATIENCE = 250;       // milliseconds a tap may wait while the boat looks for a way
-const FADES = 14;           // seconds a wake lasts
-const SHADES = 24;          // and the steps it fades in
-const STRAY = 10;           // pixels a finger may move and still be a tap
-const TAP = 500;            // milliseconds it may stay down
+const PACE = 10;        // ten seconds of sailing pass in one. The sea keeps real time
+const HOLDS = [15, 35]; // ticks it holds its course while a new way is found, or if there is no room to turn yet
+const RESTS = [7, 16];  // seconds it lies still before it sets off again by itself
+const LEFT = 15;        // seconds it stays where someone has sent it
+const EVERY = 0.033;    // seconds between two drawings of the sea
 
-/** Home may move when the page does, so it goes by name. */
-type Target = Point | 'home';
+const { min, max, sin, hypot, floor, PI } = Math;
+const RAD = PI / 180;
 
-interface Voyage extends Passage {
-  spot: Point;
-  /** How many ticks of the track have passed. */
-  at: number;
-}
-
-const { min, max, abs, sin, cos, sign, hypot, floor, PI } = Math;
-
-const page = document.body;
 const helm = document.querySelector<HTMLButtonElement>('.helm')!;
-const drawing = helm.querySelector<SVGSVGElement>('.boat')!;
-const vessel = drawing.querySelector('g')!;
-const blade = drawing.querySelector('.sail')!;
+const pause = document.querySelector<HTMLButtonElement>('.pause')!;
 const status = document.querySelector('[role="status"]')!;
-const wake = document.querySelector<HTMLCanvasElement>('.wake')!;
-const pen = wake.getContext('2d')!;
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 
-let scale = 1;                    // pixels in a metre
-let home: Point = { x: 0, y: 0 }; // where it lies, in metres from the page's corner
-let boat: Boat;                   // how it is now
+/** From a little right of the top, going round and back by 5° in twenty minutes. The boat, at rest, points into it. */
+const MEAN_WIND = 10 * RAD;
+const wind = () => MEAN_WIND + 5 * RAD * sin(Date.now() / 6e5 * PI);
+
+interface Voyage extends Route {
+  /** How many ticks of the track have passed. */
+  at: number;
+  /** And how many may, until the pilot has found a new way. */
+  until: number;
+}
+
+let view = look();
+let sea: Sea | null = null;       // there is none until the words have their faces
+let boat: Boat;
+let lifted = 0;                   // by the waves, −1 to 1
 let voyage: Voyage | null = null; // where it is going
-let wish: Target | null = null;   // where it is wanted next, if it cannot turn before it has stopped
-let trail: (Point & { time: number })[] = []; // in pixels
-let clock = 0;                    // seconds it has been moving
-let last: number | null = null;   // when the last frame was drawn
-let running = false;
+let wish: Target | null = null;   // where it is wanted, until there is a way
+let sent = false;                 // whether it lies where someone has sent it
+const wake = new Wake();
 
-/** From the upper right, going round and back by 8° in twenty minutes. The boat, at rest, points into it. */
-const wind = () => (18 + 8 * sin(Date.now() / 6e5 * PI)) * PI / 180;
+let paused = recall('localStorage', 'paused') === '1';
+let clock = 0;                    // seconds that have passed
+let leaves = Infinity;            // when it next sets off by itself
+let last: number | null = null;   // when the last frame was
+let unseen = 0;                   // seconds of the sea not drawn yet
+let request = 0;
 
-// The page in metres
+const isMoving = () => !paused && !still.matches;
 
-const size = () => ({ width: page.clientWidth / scale, height: page.offsetHeight / scale });
+// A browser may be set to keep nothing. Then the page forgets.
 
-function toMetres({ left, top, right, bottom }: Shore): Shore {
-  const corner = page.getBoundingClientRect();
-  return {
-    left: (left - corner.left) / scale, top: (top - corner.top) / scale,
-    right: (right - corner.left) / scale, bottom: (bottom - corner.top) / scale,
-  };
-}
-
-function survey() {
-  scale = drawing.clientWidth / LENGTH;
-  const { left, top, right, bottom } = toMetres(helm.getBoundingClientRect());
-  home = { x: (left + right) / 2, y: (top + bottom) / 2 };
-}
-
-/** The shores are the words themselves, line by line, and the marks beside them. */
-function chartPage(): Water {
-  survey();
-  const shores = [...document.querySelectorAll('.away')].map((mark) => mark.getBoundingClientRect());
-  const words = document.createRange();
-  const texts = document.createTreeWalker(page, NodeFilter.SHOW_TEXT);
-  while (texts.nextNode()) {
-    const text = texts.currentNode as Text;
-    if (!text.data.trim() || text.parentElement!.closest('.unseen, script')) continue;
-    words.selectNodeContents(text);
-    shores.push(...words.getClientRects());
+function recall(store: 'localStorage' | 'sessionStorage', key: string): string | null {
+  try {
+    return window[store].getItem(key);
+  } catch {
+    return null;
   }
-  const { width, height } = size();
-  return chartWater({ width, height, shores: shores.map(toMetres) });
 }
 
-// Drawing
-
-/** The sail is one blade, main and jib together, and deeper than cloth would be, so that it can be seen. */
-function bladeAt(boom: number) {
-  const side = sign(boom) || 1, angle = abs(boom), belly = 1.1 * min(1, angle / 0.07);
-  const at = (along: number, out: number) => {
-    const x = side * (sin(angle) * along + cos(angle) * out), y = -1.5 + cos(angle) * along - sin(angle) * out;
-    return `${x.toFixed(2)} ${y.toFixed(2)}`;
-  };
-  return `M${at(0, 0)}C${at(0.8, 1.35 * belly)} ${at(2.9, 1.25 * belly)} ${at(4.4, 0)}Z`;
-}
-
-function drawBoat() {
-  const x = (boat.x - home.x) * scale, y = (boat.y - home.y) * scale;
-  drawing.style.translate = `${x.toFixed(2)}px ${y.toFixed(2)}px`;
-  vessel.setAttribute('transform', `rotate(${((boat.heading + boat.leeway) * 180 / PI).toFixed(2)})`);
-  blade.setAttribute('d', bladeAt(boat.boom));
-}
-
-function sizeWake() {
-  const ratio = min(2, devicePixelRatio), width = page.clientWidth, height = page.offsetHeight;
-  wake.width = width * ratio;
-  wake.height = height * ratio;
-  wake.style.width = `${width}px`;
-  wake.style.height = `${height}px`;
-  pen.scale(ratio, ratio);
-}
-
-function drawWake() {
-  pen.clearRect(0, 0, wake.width, wake.height);
-  trail = trail.filter(({ time }) => clock - time < FADES);
-  if (!trail.length) return;
-  pen.strokeStyle = getComputedStyle(wake).color; // each time, since the page may go from light to dark meanwhile
-  for (let shade = 1, i = 1; shade <= SHADES && i < trail.length; shade++) {
-    const until = clock - FADES * (1 - shade / SHADES);
-    pen.beginPath();
-    pen.moveTo(trail[i - 1].x, trail[i - 1].y);
-    for (; i < trail.length && trail[i].time <= until; i++) pen.lineTo(trail[i].x, trail[i].y);
-    pen.globalAlpha = shade / SHADES;
-    pen.stroke();
-  }
+function remember(store: 'localStorage' | 'sessionStorage', key: string, value: string) {
+  try {
+    window[store].setItem(key, value);
+  } catch {}
 }
 
 // Moving
@@ -137,163 +82,193 @@ function blend(a: Boat, b: Boat, part: number): Boat {
   };
 }
 
-function advance(voyage: Voyage, seconds: number) {
-  voyage.at += seconds * PACE / TICK;
-  const { track, at } = voyage, end = track.length - 1, tick = min(end, floor(at));
+function sailOn(going: Voyage, seconds: number) {
+  going.at = min(going.at + seconds * PACE / TICK, going.until);
+  const { track, at } = going, end = track.length - 1, tick = min(end, floor(at));
   boat = blend(track[tick], track[min(end, tick + 1)], min(1, at - tick));
-  if (boat.speed > 0.05) trail.push({ x: boat.x * scale, y: boat.y * scale, time: clock });
-  drawBoat();
-  return tick === end;
+  if (tick < end) return;
+  voyage = null;
+  if (!isAsking()) moveOn();
+}
+
+function paintSea() {
+  if (sea) drawSea(sea.outlines((at, reach) => wake.calmNear(at, reach, clock)), view);
+}
+
+function paint() {
+  drawBoat(boat, lifted, view);
+  drawWake(wake.line, clock, view);
+  paintSea();
 }
 
 function frame(now: number) {
-  const seconds = min(0.05, (now - (last ?? now)) / 1000);
+  request = requestAnimationFrame(frame);
+  const passed = (now - (last ?? now)) / 1000, seconds = min(0.05, passed);
   last = now;
   clock += seconds;
-  if (voyage && advance(voyage, seconds)) {
-    voyage = null;
-    if (wish) go(wish);
+  unseen += min(0.1, passed);
+
+  const wasSailing = voyage !== null, hadWake = wake.line.length > 0, isSeaDue = sea && unseen >= EVERY;
+  if (voyage) sailOn(voyage, seconds);
+  wake.mark(boat, clock, boat.speed > 0.05);
+  if (hadWake) drawWake(wake.line, clock, view);
+
+  if (sea && isSeaDue) {
+    sea.pass(unseen, wind());
+    lifted += ((voyage ? 0 : sea.lift(boat)) - lifted) / 5; // under way, hurried as it is, it would only shake
+    unseen = 0;
+    paintSea();
   }
-  drawWake();
-  running = Boolean(voyage || trail.length);
-  if (running) requestAnimationFrame(frame);
+  if (wasSailing || isSeaDue) drawBoat(boat, lifted, view);
+  if (clock > leaves && !voyage && !isAsking()) command({ do: 'wander' });
 }
 
-function set(found: Voyage) {
-  voyage = found;
-  if (running) return;
-  sizeWake(); // the window may be on another screen by now
-  running = true;
-  last = null;
-  requestAnimationFrame(frame);
+/** Lies still a while before it goes about again. */
+function rest() {
+  leaves = clock + (sent ? LEFT : RESTS[0] + Math.random() * (RESTS[1] - RESTS[0]));
+  sent = false;
+}
+
+/** Where it is wanted next, or nowhere for a while. */
+function moveOn() {
+  if (wish) go(wish);
+  else rest();
 }
 
 /** It is simply there. */
 function lie(spot: Point) {
+  drop();
   voyage = wish = null;
-  trail = [];
+  wake.clear();
   boat = boatAt(spot, wind());
-  drawWake();
-  drawBoat();
+  rest();
+  paint();
 }
 
-// Finding the way
+// Giving orders
 
-/** The way to the nearest water the boat can reach, stop in and come home from, starting where it is or a little further on. */
-function seek(target: Target, water: Water, from?: Boat): Voyage | undefined {
-  const until = performance.now() + PATIENCE;
-  const ahead = !from && voyage ? voyage.track.slice(floor(voyage.at)) : [];
-  for (const hold of ahead.length ? HOLDS : [0]) {
-    const held = ahead.slice(0, hold + 1), start = held.at(-1) ?? from ?? boat;
-    for (const spot of target === 'home' ? [home] : BERTHS.map((berth) => water.nearest(target, berth))) {
-      if (performance.now() > until) return;
-      const found = spot && sail(start, spot, wind(), water);
-      if (!found) continue;
-      const canLeave = spot === home || water.room(spot) >= OPEN || sail(found.track.at(-1)!, home, wind(), water);
-      if (canLeave) return { marks: found.marks, track: [...held, ...found.track], spot, at: 0 };
-    }
-  }
+/** While it is under way it goes on a little, and waits there for the new way, which begins with that little. */
+async function command(order: Order): Promise<Found> {
+  view = look();
+  const old = voyage, from = old ? floor(old.at) : 0;
+  const ahead = old?.track.slice(from, from + max(...HOLDS) + 1);
+  if (old) old.until = from + HOLDS[0];
+  const found = await ask(order, { chart: chartPage(view), wind: wind(), home: view.home, boat, ahead, holds: HOLDS, pace: PACE });
+  if (old) old.until = Infinity;
+  if (found && order.do !== 'place') voyage = { ...found, at: old ? old.at - from : 0, until: Infinity };
+  if (found === undefined && !voyage) rest();
+  return found;
 }
 
-/** Sends it, and gives back where it is then going, if anywhere. */
-function go(target: Target): Pick<Voyage, 'spot' | 'marks'> | undefined {
-  const water = chartPage();
-  wish = null;
-  if (still.matches) {
-    const spot = target === 'home' ? home : water.nearest(target, BERTHS[0]) ?? home;
-    lie(spot);
-    return { spot, marks: [] };
-  }
-  const found = seek(target, water);
-  if (!found && voyage) {
-    wish = target;
-    return voyage;
-  }
-  const way = found ?? seek('home', water);
-  if (way) set(way);
-  return way;
+/** Sends it, and gives back where it is then going. `null` if it was sent elsewhere meanwhile. */
+async function go(target: Target): Promise<Found> {
+  const sails = isMoving();
+  sent = true;
+  wish = target;
+  const found = await command({ do: sails ? 'go' : 'place', target });
+  if (found === null) return null;
+  if (found && !sails) lie(found.spot);
+  if (found || !voyage) wish = null;
+  return found ?? voyage ?? undefined;
 }
 
-/** The first time, it sails in: of a few ways from the edges, one with a tack in it that takes about five seconds. */
-function arrive() {
-  const water = chartPage(), { width, height } = size();
-  const port = wind() - BEAT, starboard = wind() + BEAT;
-  const ways = [
-    boatAt({ x: width + 4, y: home.y + 60 }, port, speedAt(BEAT)),
-    boatAt({ x: -4, y: home.y + 60 }, starboard, speedAt(BEAT)),
-    boatAt({ x: 0.6 * width, y: height + 4 }, port, speedAt(BEAT)),
-    boatAt({ x: 0.8 * width, y: height + 4 }, port, speedAt(BEAT)),
-  ].flatMap((start) => seek('home', water, start) ?? []);
-  const cost = ({ marks, track }: Voyage) => abs(track.length * TICK / PACE - 5) + (marks.length > 1 ? 0 : 3);
-  const [best] = ways.sort((a, b) => cost(a) - cost(b));
-  if (best) set(best);
+/** The first time, it sails in from an edge. */
+async function arrive() {
+  remember('sessionStorage', 'arrived', '1');
+  if (isMoving() && !voyage && !isAsking()) await command({ do: 'arrive' });
+  showBoat();
 }
 
-// The hand: a tap on empty paper, or a click. A swipe is the page's, a link is a link, and words can be selected.
+// The hand
 
-let down: { x: number; y: number; time: number } | null = null;
+const whereItWillBe = () => (wish === 'home' ? view.home : wish ?? voyage?.spot ?? boat);
 
-addEventListener('pointerdown', ({ isPrimary, button, target, clientX: x, clientY: y, timeStamp: time }) => {
-  const onPaper = target instanceof Element && !target.closest('a, button');
-  down = isPrimary && !button && onPaper ? { x, y, time } : null;
-});
-addEventListener('pointercancel', () => { down = null; });
-addEventListener('pointerup', ({ clientX, clientY, timeStamp }) => {
-  if (!down || hypot(clientX - down.x, clientY - down.y) > STRAY || timeStamp - down.time > TAP) return;
-  if (!getSelection()!.isCollapsed) return;
-  survey();
-  const { left: x, top: y } = toMetres(new DOMRect(clientX, clientY));
+onTap(({ x: left, y: top }) => {
+  view = look();
+  const { left: x, top: y } = view.toMetres({ left, top, right: left, bottom: top });
   go({ x, y });
 });
 
-// The keyboard: each arrow moves the mark by a fifth of the page. Where it went is said, since it may not be seen.
-
-const ARROWS: Record<string, [number, number]> = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
-
-const within = (whole: number, x: number) => min(whole, max(0, x));
-
-function say(way: ReturnType<typeof go>) {
-  if (!way) {
+/** Where it went is said, since it may not be seen. */
+function say(found: Found) {
+  if (found === null) return;
+  if (!found) {
     status.textContent = 'No way there.';
     return;
   }
-  const { spot: { x, y }, marks } = way, { width, height } = size();
   const third = (part: number, names: string[]) => names[min(2, floor(3 * part))];
-  const place = `${third(y / height, ['top', 'middle', 'bottom'])} ${third(x / width, ['left', 'centre', 'right'])}`;
-  const turns = marks.length - 1;
+  const { spot, marks } = found, turns = marks.length - 1;
+  const place = `${third(spot.y / view.height, ['top', 'middle', 'bottom'])} ${third(spot.x / view.width, ['left', 'centre', 'right'])}`;
   const count = turns > 0 ? `, ${turns} ${turns > 1 ? 'turns' : 'turn'}` : '';
   status.textContent = `${voyage ? 'Sailing to' : 'At'} the ${place}${count}.`;
 }
 
-helm.addEventListener('keydown', (event) => {
-  const arrow = ARROWS[event.key];
-  if (!arrow || event.altKey || event.metaKey || event.ctrlKey) return;
-  event.preventDefault();
-  const { width, height } = size(), { x, y } = voyage?.spot ?? boat;
-  say(go({ x: within(width, x + arrow[0] * width / 5), y: within(height, y + arrow[1] * height / 5) }));
+/** Each arrow moves the mark by a fifth of the page. */
+onArrow(helm, async (right, down) => {
+  const { width, height } = view, { x, y } = whereItWillBe();
+  const within = (whole: number, to: number) => min(whole, max(0, to));
+  say(await go({ x: within(width, x + right * width / 5), y: within(height, y + down * height / 5) }));
 });
-helm.addEventListener('click', () => {
-  const { x, y } = voyage?.spot ?? boat, { width, height } = size();
+helm.addEventListener('click', async () => {
+  const { width, height, home } = view, { x, y } = whereItWillBe();
   const isAway = hypot(x - home.x, y - home.y) > 1;
-  say(go(isAway ? 'home' : { x: 0.15 * width, y: 0.6 * height }));
+  say(await go(isAway ? 'home' : { x: 0.15 * width, y: 0.6 * height }));
 });
 addEventListener('keydown', ({ key }) => { if (key === 'Escape' && voyage) lie(voyage.spot); });
 
-// Another page, other shores: it is back in its place.
-new ResizeObserver(() => {
-  const before = { ...home, scale };
-  survey();
-  sizeWake();
-  if (hypot(before.x - home.x, before.y - home.y) > 0.5 || before.scale !== scale) lie(home);
-}).observe(page);
+// Stopping and starting
 
-survey();
-lie(home);
-if (!still.matches && !sessionStorage.arrived) {
-  drawing.style.opacity = '0';
-  document.fonts.ready.then(() => setTimeout(() => {
-    sessionStorage.arrived = 1;
-    if (!voyage) arrive(); // unless it has been sent somewhere already
-    drawing.style.opacity = '';
-  }, 300));
+/** What moves by itself can be stopped, as it is, in the middle of anything. It stays stopped on the next visit. */
+function settle() {
+  pause.hidden = still.matches;
+  pause.textContent = paused ? 'Resume' : 'Pause';
+  cancelAnimationFrame(request);
+  last = null;
+  if (isMoving()) {
+    request = requestAnimationFrame(frame);
+    if (!voyage) moveOn();
+    return;
+  }
+  drop();
+  const isOffPage = boat.x < 0 || boat.y < 0 || boat.x > view.width || boat.y > view.height;
+  if (still.matches || isOffPage) lie(voyage?.spot ?? boat);
 }
+
+pause.addEventListener('click', () => {
+  paused = !paused;
+  remember('localStorage', 'paused', paused ? '1' : '0');
+  settle();
+});
+still.addEventListener('change', settle);
+
+// What lies still has to change colour too.
+for (const query of ['(prefers-color-scheme: dark)', '(prefers-contrast: more)', '(forced-colors: active)']) {
+  matchMedia(query).addEventListener('change', paint);
+}
+
+function openSea() {
+  sea = new Sea(chartPage(view), wind(), MEAN_WIND, view.home);
+}
+
+// Another page, other shores: the boat is back in its place.
+new ResizeObserver(() => {
+  const { home, scale } = view;
+  view = look();
+  sizeCanvases(view);
+  if (sea) openSea();
+  if (hypot(home.x - view.home.x, home.y - view.home.y) > 0.5 || scale !== view.scale) lie(view.home);
+  else paint();
+}).observe(document.body);
+
+lie(view.home);
+settle();
+const arrives = isMoving() && !recall('sessionStorage', 'arrived');
+if (arrives) {
+  leaves = Infinity;
+  hideBoat();
+}
+document.fonts.ready.then(() => {
+  openSea();
+  paint();
+  if (arrives) setTimeout(arrive, 300);
+});
