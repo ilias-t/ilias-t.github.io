@@ -47,7 +47,7 @@ Edit `blurb` in `src/data/site.ts`.
 
 ## Styles
 
-`src/styles/` holds the design system, loaded in this order by `BaseLayout.astro`: `fonts.css`, `tokens.css` (sizes and space), `palette.css` (colour), `base.css` (elements), `brackets.css` (links as they stand up). `code-theme.ts` colours code from the palette. Fonts and their licence are in `public/fonts/`.
+`src/styles/` holds the design system, loaded in this order by `BaseLayout.astro`: `fonts.css`, `tokens.css` (sizes and space), `palette.css` (colour), `base.css` (elements), `brackets.css` (links as they stand up). `code-theme.ts` colours code from the palette. Fonts and their licence are in `public/fonts/`. The icon is drawn in `public/favicon.svg`, in the palette's own colours; the two PNGs beside it are pictures of it.
 
 To swap the palette, replace `palette.css`; every colour on the site, `theme-color` included, comes from it.
 It must give `--paper` (as `light-dark(…, …)`), `--ink`, `--quiet`, `--rule`, `--accent`, and for code `--keyword`, `--string` and `--value`.
