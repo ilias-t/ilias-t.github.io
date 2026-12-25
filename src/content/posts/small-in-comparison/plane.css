@@ -56,4 +56,3 @@
 .plane rect.unscripted { fill: var(--accent); }
 .plane .unsettled text { visibility: hidden; }
 
-#force .plane { overflow: visible; } /* its dots may stand on either edge */

@@ -1,7 +1,7 @@
 ---
 title: “Small in comparison”
 date: 2026-12-01
-description: 'An illustrated essay on how the Boeing 737 MAX became fragile: a low airplane, wider engines to save fuel, software to make up for them, and one small vane, in five drawings.'
+description: 'How a system becomes fragile one small fix at a time: retries in software, and the Boeing 737 MAX, in four drawings.'
 draft: true
 ---
 
@@ -9,55 +9,55 @@ import './plane.css';
 import './essay.css';
 import Low from './Low.astro';
 import Fit from './Fit.astro';
-import Force from './Force.astro';
 import Vane from './Vane.astro';
 import Undo from './Undo.astro';
 
-The first Boeing 737, certified in 1967, stood low, which made it easy to load. Its engines hung about twenty inches above the pavement.
+A request sometimes fails, so an app tries it up to three times. The service it calls does the same, and so does the service behind that. Each change is small, and the error rate comes down. Then one day the database slows. Answers come late, so everything asks again, and a single tap can reach it twenty-seven times. It cannot catch up.
+
+No one planned on twenty-seven. The Boeing 737 MAX got into trouble the same way, one small fix at a time.
+
+The first 737, certified in 1967, stood low, which made it easy to load. Its engines hung about twenty inches above the pavement.
 
 <Low />
 
-An engine burns less fuel when its fan sends more of the air around the hot core and less of it through, so an engine that burns less is usually a wider one. In December 2010 Airbus announced new engines for its small jet and promised up to 15 percent less fuel. Boeing was inclined to design a whole new airplane. Then American Airlines, which had bought only Boeings for more than ten years, said it was about to buy hundreds of jets from Airbus. One analyst put the cost of a new airplane at ten billion dollars, and of new engines on the old one at three. Boeing put new engines on the old one and called it the MAX.
+In December 2010 Airbus announced new engines for its small jet and promised up to 15 percent less fuel. An engine that burns less is usually a wider one. Boeing was inclined to design a new airplane, until American Airlines, which had bought only Boeings for more than ten years, said it was about to buy hundreds of jets from Airbus. One analyst put the cost of a new airplane at ten billion dollars, and of new engines on the old one at three. Boeing put new engines on the old one and called it the MAX.
 
-The new fan was about 69 inches across. On the model before it, the 737-800, it was 61, and the 737 was still low. The engines had to be mounted higher and farther forward, and the front landing gear was made about eight inches longer. At the lowest point, by Boeing's tables, that left seventeen inches.
+The new fan was about eight inches wider than the last model's, so the engines had to be mounted higher and farther forward, and the front landing gear was made longer. At the lowest point, that left seventeen inches.
 
 <Fit />
 
-It also changed how the airplane handled, in places airliners seldom go. A wing meets the air at an angle. As the angle gets steeper, in a hard turn, or when the airplane is close to losing its lift, which is called a stall, the pilot is supposed to have to pull harder on the control column. That keeps anyone from pulling too far without meaning to. On the MAX the big engine housings helped lift the nose, and the pull was too light. It was still stable, European regulators later found, but it did not meet the rules.
+It also changed how the airplane handled. The steeper the angle at which a wing meets the air, the harder the pilot is supposed to have to pull, so that no one goes too far without meaning to. On the MAX the big engine housings helped lift the nose, and at steep angles the pull was too light. The airplane was still stable, European regulators later found, but it did not meet the rules.
 
-<Force />
+Small devices on the wing helped only a little, so Boeing added software called MCAS. It turned the stabilizer, the small wing at the tail, to push the nose down, and the pilot had to pull harder. At first it acted only when two things were true, a steep angle and the extra weight of a hard turn, and it moved the stabilizer about 0.6 degrees.
 
-Small devices on the wing helped only a little, so Boeing added a piece of software called MCAS. When the angle got steep, MCAS turned the stabilizer, the small wing at the tail, to push the nose down, and the pilot had to pull harder.
+Then test flights showed the MAX handling badly at low speed too, close to a stall. In slow, level flight there is no hard turn, so that condition was dropped. Slower air presses less on the tail, so the limit was raised, to as much as 2.5 degrees. Sketched as code, it is a one-line change.
 
-It was meant for hard turns at high speed. It could move the stabilizer about half a degree, and only when it saw two things together: a steep angle, and the extra weight that everything has in a hard turn.
+```diff
+- if (steep && turning) push(0.6)
++ if (steep) push(2.5)
+```
 
-Then test flights showed the MAX handling badly near a stall at low speed as well. An airplane flying slowly and level has no extra weight, so that condition was dropped. Slower air also presses less on the tail, so the stabilizer was allowed to move farther, up to 2.5 degrees at a time. What was left to set it off was the angle, and the angle came from a small vane on the side of the nose. There were two, one on each side. MCAS listened to one at a time and did not compare them.
+The angle came from a small vane on the side of the nose. There was one on each side. MCAS listened to one at a time and did not compare them.
 
 <Vane />
 
-Boeing had considered what would happen if MCAS moved the tail by mistake. In normal flight, a pilot was expected to notice the nose dropping and correct it within seconds, so the danger was graded low enough for a single vane to be allowed. The pilot was the backup.
+Boeing had considered what would happen if MCAS moved the tail by mistake. In normal flight, a pilot was expected to notice and correct it within seconds, so a single vane was allowed. The pilot was the backup.
 
-The pilots were not told. Boeing was selling the MAX as an airplane that 737 pilots could move to without time in a simulator. On March 30, 2016, it approved the stronger MCAS. A few hours later it asked to take MCAS out of the pilots' manual. Investigators could not tell whether the employee who asked knew of the change. The official who agreed understood that it worked only at high speed, and moved the stabilizer about half a degree. The company later admitted misleading the officials who set the training about when MCAS could act.
+The pilots were not told. Boeing was selling the MAX as an airplane that 737 pilots could move to without time in a simulator. On March 30, 2016, it approved the stronger MCAS. A few hours later it asked to take MCAS out of the pilots' manual. Investigators could not tell whether the employee who asked knew of the change. The official who agreed understood that MCAS worked only at high speed. The company later admitted misleading the officials who set the training about when MCAS could act.
 
-That June a test pilot, flying slowly, found that MCAS took out every correction the pilot made. An engineer asked if that was a safety issue. A colleague thought not, except that "the pilot could fight the MCAS input and over time find themselves in a large mistrim," which is a stabilizer set far from where the pilot needs it.
-
-The notes of a meeting that month call for an "easy fix": MCAS would wait for a steeper angle, out of the way of the test. Once it did come on, it would still undo the pilot. As delivered, it did so five seconds after each correction. The meeting also considered a vane that read falsely high. Other systems would be reacting too, the notes say, and "MCAS is small in comparison. No need to redesign to address this." The changes were all small, they end, "therefore no additional flight testing."
+That June a test pilot found that MCAS took out every correction the pilot made. An engineer asked if that was a safety issue. A colleague thought not, except that "the pilot could fight the MCAS input and over time find themselves in a large mistrim," with the stabilizer far from where it is needed. The notes of a meeting call for an "easy fix": MCAS would wait for a steeper angle, out of the way of the test. Once it did come on, it would still undo the pilot. As delivered, it did so five seconds after each correction. The notes also consider a vane that reads falsely high. Other systems would be reacting too, they say, and "MCAS is small in comparison. No need to redesign to address this." The changes were all small, "therefore no additional flight testing."
 
 <Undo />
 
-In October 2018 a Lion Air MAX was fitted with a vane that had been set wrong in an earlier repair. It read 21 degrees too high. On the next flight the nose kept being pushed down. The crew switched off the motor that turns the stabilizer, and flew on turning it by hand, with a wheel.
+In October 2018 a Lion Air MAX was fitted with a vane that had been set wrong in an earlier repair. On the next flight the nose kept being pushed down, until the crew switched off the motor that turns the stabilizer and turned it by hand, with a wheel. The morning after, it happened to another crew, who had not been told what the first had done. Several warnings went off, and none of them said MCAS. The recorder shows at least 26 commands from MCAS to push the nose down, and at least 34 corrections by the crew. The airplane crashed, and all 189 people on board died.
 
-The morning after, it happened again, to another crew, who had not been told what the first had done. The false reading set off several warnings, and none of them said MCAS. The recorder shows at least 26 commands from MCAS to push the nose down, and at least 34 corrections by the crew. The airplane crashed, and all 189 people on board died.
-
-Airlines were then sent instructions about the switches. In March 2019 a vane on an Ethiopian Airlines MAX began to read wrong just after takeoff. MCAS pushed the nose down, then did it again, and the crew switched off the motor. By then the stabilizer was far out of place, and the airplane, still at takeoff power, was going fast. Both make the wheel hard to turn. The first officer tried it and said it was not working. They switched the motor on again, and MCAS moved the stabilizer again. All 157 people on board died.
+Airlines were then sent instructions about the switches. In March 2019 a vane on an Ethiopian Airlines MAX began to read wrong just after takeoff. MCAS pushed the nose down twice, and the crew switched off the motor. But the stabilizer was already far out of place and the airplane was going fast, and both make the wheel hard to turn. The first officer said it was not working. They switched the motor on again, and MCAS moved the stabilizer again. All 157 people on board died.
 
 Between them, the investigators' reports also name maintenance, training and the crews' handling, and they disagree about parts of the second flight. All of them name MCAS.
 
-The MAX was grounded, in the United States for twenty months. When it flew again, MCAS compared both vanes, and acted only once each time the angle rose too high. The second vane had been there from the start.
+When the MAX flew again, MCAS compared both vanes, and acted only once each time the angle rose too high. The second vane had been there from the start. So had the safer design. Boeing had built an MCAS before, for an Air Force tanker. That one read at least two sensors, acted once at a time, and let go when the pilot pulled back.
 
-So had the safer design. Boeing had built an MCAS before, for an Air Force tanker. That one read at least two sensors, acted once at a time, and let go when the pilot pulled back.
-
-Ordinary software gets this way too. A request sometimes fails, so the app tries it up to three times. The service it calls does the same, and so does the service behind that. Each change is small, and the error rate comes down. Then one day the database slows. Answers come late, so everything asks again, and a single tap can reach it twenty-seven times. It cannot catch up. Until that day, the error rate had never been lower.
+The day before the database slowed, the error rate had never been lower.
 
 The MAX does burn less fuel.
 
