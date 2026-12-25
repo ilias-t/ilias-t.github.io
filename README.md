@@ -24,7 +24,7 @@ A slider needs no class either, but under a finger it can stop between its steps
 
 ## Drafts
 
-A draft is a post that nothing links to. `draft: true` gives it a page at its own address, `/blog/<slug>/`, marked "Draft", and keeps it off the lists, the feed and the sitemap, and out of search engines.
+A draft is a post that nothing links to. `draft: true` gives it a page at its own address, `/blog/<slug>/`, says there that it is a draft, and keeps it off the lists, the feed and the sitemap, and out of search engines.
 To read one, type its address. To publish it, delete the line or set it to `false`; the address stays the same.
 A draft is not private: anyone who knows the address, or looks in this public repository, can read it.
 
