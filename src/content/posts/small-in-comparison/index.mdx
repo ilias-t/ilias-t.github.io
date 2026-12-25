@@ -57,7 +57,7 @@ The MAX was grounded, in the United States for twenty months. When it flew again
 
 So had the safer design. Boeing had built an MCAS before, for an Air Force tanker. That one read at least two sensors, acted once at a time, and let go when the pilot pulled back.
 
-Ordinary software gets this way too. A service is slow to recover, so a script restarts it when two checks fail together. One night only one of them fails, so the other is dropped, and the script is allowed to restart more. The review that approved it was of the first version. Whoever is on call is the backup, and has not been told. Recovery is faster than it has ever been.
+Ordinary software gets this way too. A request sometimes fails, so the app tries it up to three times. The service it calls does the same, and so does the service behind that. Each change is small, and the error rate comes down. Then one day the database slows. Answers come late, so everything asks again, and a single tap can reach it twenty-seven times. It cannot catch up. Until that day, the error rate had never been lower.
 
 The MAX does burn less fuel.
 
