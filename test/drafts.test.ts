@@ -54,22 +54,18 @@ after(() => {
 
 const read = (path: string) => files.find((file) => file.path === path)?.text ?? '';
 
-test('a draft has a page under /drafts/, marked as one and kept from search engines', () => {
-  const page = read(`drafts/${slug}/index.html`);
+test('a draft has a page at its own address, marked as one and kept from search engines', () => {
+  const page = read(`blog/${slug}/index.html`);
 
   assert.match(page, /Fixture figure/);
   assert.match(page, /<time[^>]*>Draft · Jan 2000<\/time>/);
-  for (const path of [`drafts/${slug}/index.html`, 'drafts/index.html']) {
-    assert.match(read(path), /<meta name="robots" content="noindex">/, path);
-  }
-  assert.match(read('drafts/index.html'), new RegExp(`href="/drafts/${slug}/"[^]*Fixture title`));
+  assert.match(page, /<meta name="robots" content="noindex">/);
 });
 
 test('nothing else on the site mentions a draft', () => {
   // A draft's own scripts, styles and pictures are in _astro, under names that only its page knows.
-  const others = files.filter((file) => !/^(drafts|_astro)\//.test(file.path));
+  const others = files.filter((file) => !file.path.startsWith('_astro/') && !file.path.startsWith(`blog/${slug}/`));
 
-  assert.ok(others.some((file) => file.path === 'index.html') && others.some((file) => file.path === 'sitemap-0.xml'));
+  for (const list of ['index.html', 'blog/index.html', 'rss.xml', 'sitemap-0.xml']) assert.ok(read(list), list);
   assert.deepEqual(others.filter((file) => /fixture/i.test(`${file.path}\n${file.text}`)).map((file) => file.path), []);
-  assert.doesNotMatch(read('sitemap-0.xml'), /drafts/);
 });
