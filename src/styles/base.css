@@ -56,13 +56,27 @@ h2 { font-size: var(--size-heading); }
 .prose, p, ul, ol, dl, blockquote, table, aside, details, figcaption { font-family: var(--prose); text-wrap: pretty; }
 nav, nav ul, .posts, .control, dt, th, legend, label, summary, output, time { font-family: var(--mono); }
 
-pre, aside, figcaption, caption, th, sup, sub, [data-footnotes] {
+pre, aside, figcaption, caption, th, sup, sub, [data-footnotes], article > footer {
   font-size: var(--size-note);
   line-height: round(var(--leading-text) * 1em, 1px);
 }
 
-aside, figcaption, caption, time, th, [data-footnotes] { color: var(--quiet); }
+aside, figcaption, caption, time, th, [data-footnotes], article > footer { color: var(--quiet); }
 time { white-space: nowrap; }
+
+/* A post's lines end together, as in a printed book. Hyphens keep the gaps between words small. */
+article > :is(p, ul, ol, blockquote, footer, [data-footnotes]) {
+  text-align: justify;
+  text-wrap: wrap; /* a prettier last line would open gaps in the one above it */
+  hyphens: auto;
+  -webkit-hyphens: auto;
+  hyphenate-limit-chars: 6 3 3;
+}
+
+/* What a post closes with, its sources for one: a short rule and then small print. */
+article > footer { padding-block-start: var(--space-block); border-block-start: var(--stroke) solid var(--rule); }
+article > footer > :is(h2, p, ul) { margin-block: 0 var(--space-near); font-size: inherit; line-height: inherit; }
+article > footer ul { padding: 0; list-style: none; }
 
 strong, em, b, th { font-weight: inherit; font-style: italic; }
 th { font-style: normal; }
