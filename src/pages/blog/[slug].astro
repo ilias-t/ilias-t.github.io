@@ -1,9 +1,12 @@
 ---
-import PostLayout from '../../layouts/PostLayout.astro';
-import { getPosts } from '../../lib/posts';
+import { render } from 'astro:content';
+import FormattedDate from '../../components/FormattedDate.astro';
+import { siteName } from '../../data/site';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getPostsAndDrafts } from '../../lib/posts';
 
 export async function getStaticPaths() {
-  const posts = await getPosts();
+  const posts = await getPostsAndDrafts();
 
   return posts
     .filter((post) => post.host === null)
@@ -11,6 +14,20 @@ export async function getStaticPaths() {
 }
 
 type Props = Awaited<ReturnType<typeof getStaticPaths>>[number]['props'];
+
+const { title, date, draft, description, entry } = Astro.props.post;
+const { Content } = await render(entry);
 ---
 
-<PostLayout post={Astro.props.post} />
+<BaseLayout title={`${title} · ${siteName}`} description={description} type="article" noindex={draft}>
+  <article>
+    <header>
+      <h1>{title}</h1>
+      <FormattedDate date={date} draft={draft} />
+    </header>
+    <Content />
+  </article>
+  <script>
+    if (document.querySelector('[type="range"]')) import('../../scripts/finer');
+  </script>
+</BaseLayout>

@@ -41,14 +41,12 @@ function toPost<Entry extends PostEntry>(entry: Entry): Post<Entry> {
     );
   }
 
-  const draft = data.kind === 'local' && data.draft;
-
   return {
     title: data.title,
     date: data.date,
     description: data.description,
-    draft,
-    href: data.kind === 'external' ? data.url : `/${draft ? 'drafts' : 'blog'}/${id}/`,
+    draft: data.kind === 'local' && data.draft,
+    href: data.kind === 'external' ? data.url : `/blog/${id}/`,
     host: data.kind === 'external' ? hostOf(data.url) : null,
     entry,
   };
