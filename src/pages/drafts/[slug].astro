@@ -1,0 +1,16 @@
+---
+import PostLayout from '../../layouts/PostLayout.astro';
+import { getDrafts } from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await getDrafts();
+
+  return posts
+    .filter((post) => post.host === null)
+    .map((post) => ({ params: { slug: post.entry.id }, props: { post } }));
+}
+
+type Props = Awaited<ReturnType<typeof getStaticPaths>>[number]['props'];
+---
+
+<PostLayout post={Astro.props.post} />

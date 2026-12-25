@@ -1,0 +1,23 @@
+---
+import PostLink from '../../components/PostLink.astro';
+import { siteName } from '../../data/site';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getDrafts } from '../../lib/posts';
+
+// Nothing links here. The home page comes here when its address ends in `?drafts`.
+const drafts = await getDrafts();
+---
+
+<BaseLayout title={`Drafts · ${siteName}`} description="Unpublished posts" noindex>
+  <h1>Drafts</h1>
+  {drafts.length === 0 && <p>No drafts.</p>}
+  <ul class="posts" data-brackets>
+    {
+      drafts.map((post) => (
+        <li>
+          <PostLink post={post} />
+        </li>
+      ))
+    }
+  </ul>
+</BaseLayout>

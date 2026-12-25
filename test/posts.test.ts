@@ -56,6 +56,9 @@ test('local posts link here and external posts link away', () => {
   const [away, here] = buildPosts([local('here', '2025-01-01'), external('away', '2026-01-01')]);
 
   assert.deepEqual([here.href, here.host], ['/blog/here/', null]);
+
+  const [unpublished] = buildPosts([local('here', '2026-01-01', true)]);
+  assert.equal(unpublished!.href, '/drafts/here/');
   assert.deepEqual([away.href, away.host], ['https://www.example.com/away', 'example.com']);
 });
 

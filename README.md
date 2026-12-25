@@ -8,7 +8,7 @@ Needs the Node version in `.nvmrc`.
 
 ```sh
 npm install
-npm run dev      # http://localhost:4321, drafts included
+npm run dev      # http://localhost:4321
 npm test
 npm run check
 npm run build    # output in dist/
@@ -24,9 +24,9 @@ A slider needs no class either, but under a finger it can stop between its steps
 
 ## Drafts
 
-`draft: true` hides a local post: `npm run dev` lists it, marked "Draft", and `npm run build` leaves it out, files and all.
-`DRAFTS=1 npm run build` builds with drafts for a private preview. To publish, delete the line or set it to `false`.
-The repository is public, so anyone can read a draft that is pushed.
+`draft: true` keeps a local post off the lists, the feed and the sitemap, and out of search engines. Its page is under `/drafts/`, not `/blog/`.
+To see the drafts, locally or on the live site, add `?drafts` to the home page's address. To publish, delete the line or set it to `false`.
+Drafts are unlisted, not private: anyone who knows the address, or looks in this public repository, can read one.
 
 ## Add a link to something elsewhere
 

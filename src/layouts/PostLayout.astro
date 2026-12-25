@@ -1,0 +1,27 @@
+---
+import { render } from 'astro:content';
+import FormattedDate from '../components/FormattedDate.astro';
+import { siteName } from '../data/site';
+import type { getPosts } from '../lib/posts';
+import BaseLayout from './BaseLayout.astro';
+
+interface Props {
+  post: Awaited<ReturnType<typeof getPosts>>[number];
+}
+
+const { title, date, draft, description, entry } = Astro.props.post;
+const { Content } = await render(entry);
+---
+
+<BaseLayout title={`${title} · ${siteName}`} description={description} type="article" noindex={draft}>
+  <article>
+    <header>
+      <h1>{title}</h1>
+      <FormattedDate date={date} draft={draft} />
+    </header>
+    <Content />
+  </article>
+  <script>
+    if (document.querySelector('[type="range"]')) import('../scripts/finer');
+  </script>
+</BaseLayout>
