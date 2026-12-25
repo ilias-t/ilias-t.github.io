@@ -22,7 +22,6 @@
 .plane .core { fill: var(--plane-wing); }
 .plane .cockpit { fill: var(--ink); }
 .plane .seam { stroke: var(--rule); }
-.plane .fan { fill: var(--plane-wing); }
 .plane .tire { fill: var(--ink); }
 .plane .hub { fill: var(--paper); stroke: none; }
 .plane .ground { stroke: var(--rule); }
@@ -46,11 +45,10 @@
 .plane .mark { stroke: var(--accent); stroke-width: calc(2 * var(--stroke)); }
 .plane .short { stroke-width: calc(4 * var(--stroke)); stroke-linecap: butt; }
 .plane .needed { stroke-width: calc(2 * var(--stroke)); }
-.plane .solid { fill: var(--plane-wing); }
 .plane .air { stroke: var(--quiet); }
-.plane .around { stroke: var(--accent); stroke-width: calc(2 * var(--stroke)); }
 .plane .dot { fill: var(--ink); stroke: none; }
 .plane .dot.mark { fill: var(--accent); }
+.plane .dot.faint { fill: var(--rule); }
 .plane .was { fill: none; stroke: var(--quiet); stroke-dasharray: 3 4; }
 .plane .moved { fill: var(--accent); stroke: none; }
 .plane .box { fill: var(--paper); stroke: var(--ink); vector-effect: non-scaling-stroke; }
@@ -58,7 +56,3 @@
 .plane rect.unscripted { fill: var(--accent); }
 .plane .unsettled text { visibility: hidden; }
 
-.mark-all .fan, .mark-all .surface, .mark-all .vane { fill: var(--accent); stroke: var(--accent); }
-.mark-all .cowl { stroke: var(--accent); stroke-width: calc(2 * var(--stroke)); }
-
-#force .plane { overflow: visible; } /* its dots may stand on either edge */

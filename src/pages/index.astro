@@ -28,6 +28,9 @@ const posts = await getPosts();
   <footer slot="footer">
     <ProfileLinks />
   </footer>
+  <script is:inline>
+    if (new URLSearchParams(location.search).has('drafts')) location.replace('/drafts/');
+  </script>
 </BaseLayout>
 
 <style>

@@ -151,14 +151,8 @@ export const outlines = (p: Airplane) => {
   const core = trace`M${at(exit - 10, z + mix(6, 24, c))}L${at(nozzle, z + mix(6, 14, c))}L${at(nozzle, z - mix(6, 16, c))}L${at(exit - 10, z - mix(6, 26, c))}Z`;
   const spike = trace`M${at(nozzle - 4, z + mix(4, 9, c))}L${at(point, z - 4)}L${at(nozzle - 4, z - mix(4, 12, c))}Z`;
   const pylon = trace`M${at(lip + mix(80, 50, c), top - 9)}C${at(lip + 90, top + mix(-9, 6, c))} ${wing(-130, mix(20, 64, c))} ${wing(-60, mix(20, 64.5, c))}L${wing(mix(-20, 4, c), mix(18, 44, c))}L${wing(mix(-26, -14, c), mix(12, 30, c))}Q${wing(mix(-30, -25.6, c), mix(9, 21, c))} ${wing(-40, mix(9, 21, c))}L${at(exit - 10, z + 9)}Z`;
-  // The fan stands inside, seen as if the nacelle were cut open: its blades edge on, and the spinner ahead of them.
-  const f = lip + 36, radius = p.fan / 2;
-  const fan = trace`M${at(f, z + radius)}L${at(f + 6, z + radius)}L${at(f + 6, z - radius)}L${at(f, z - radius)}L${at(f, z - radius * 0.3)}Q${at(f - radius * 0.5, z - radius * 0.2)} ${at(f - radius * 0.7, z)}Q${at(f - radius * 0.5, z + radius * 0.2)} ${at(f, z + radius * 0.3)}Z`;
 
-  // The angle-of-attack vane, one on each side of the nose. The manuals do not show it: its place and size are by eye.
-  const vane = trace`M${at(134, 82)}L${at(156, 88)}L${at(156, 76)}Z`;
-
-  return { body, cockpit, vane, fin, rudder, stabilizer, hinge, wing: wings, fairings, pylon, core, cone: spike, cowl, seam, fan };
+  return { body, cockpit, fin, rudder, stabilizer, hinge, wing: wings, fairings, pylon, core, cone: spike, cowl, seam };
 };
 
 export const path = (part: string, d: string, name = part) => `<path data-part="${part}" class="${name}" d="${d}"/>`;
@@ -170,7 +164,7 @@ export const stand = (p: Airplane) => {
 };
 
 /** The airplane alone, as SVG markup standing on y = 0 with its main gear at x = 0. */
-export const drawing = (state: State, { open = false, vane = false } = {}) => {
+export const drawing = (state: State) => {
   const p = airplane(state), o = outlines(p);
   const up = 1 - p.gear, leg = (x: number, stands: number, wheel: number, swing: number, retreat: number) => {
     const low = stands - wheel;
@@ -181,21 +175,20 @@ export const drawing = (state: State, { open = false, vane = false } = {}) => {
     + path('fin', o.fin) + path('rudder', o.rudder, 'seam') + path('body', o.body) + path('cockpit', o.cockpit)
     + `<g class="stabilizer" transform="rotate(${round(p.stabilizer)} ${o.hinge.map(round).join(' ')})">${path('stabilizer', o.stabilizer, 'surface')}</g>`
     + path('pylon', o.pylon) + path('fairings', o.fairings) + path('wing', o.wing) + path('cone', o.cone, 'core') + path('core', o.core)
-    + `<g class="engine">` + path('cowl', o.cowl) + path('seam', o.seam) + (open ? path('fan', o.fan) : '') + `</g>${vane ? path('vane', o.vane) : ''}</g>`;
+    + `<g class="engine">` + path('cowl', o.cowl) + path('seam', o.seam) + `</g></g>`;
 };
 
 /* Marks. A dimension is a line between two short ticks; its ticks and its number keep their size in pixels, whatever the scale. */
-const pixels = (x: number, y: number, inside: string, scale = 1) => `<g transform="translate(${round(x)} ${round(y)})"><g class="pixels" transform="scale(${round(scale)})">${inside}</g></g>`;
-const inches = (n: number) => `${+n.toFixed(0)} in`;
+const pixels = (x: number, y: number, inside: string) => `<g transform="translate(${round(x)} ${round(y)})"><g class="pixels">${inside}</g></g>`;
 
-const dimension = (x: number, from: number, to: number, label: string, scale: number) => {
+const dimension = (x: number, from: number, to: number, label: string) => {
   const tick = '<path class="tick" d="M-4 0H4"/>';
-  return `<path class="measure" d="M${round(x)} ${round(from)}V${round(to)}"/>${pixels(x, from, tick, scale)}${pixels(x, to, tick, scale)}${label}`;
+  return `<path class="measure" d="M${round(x)} ${round(from)}V${round(to)}"/>${pixels(x, from, tick)}${pixels(x, to, tick)}${label}`;
 };
 
 /** Someone 5 feet 9 inches tall, 69 inches: as tall as the fan of the MAX is wide. */
 export const person = (x: number) => `<g class="person" transform="translate(${round(x)} 0)"><ellipse cx="0.8" cy="-64.4" rx="3.6" ry="4.6"/><path d="M-1.8 -62V-59C-4.6 -57.6 -5.6 -54 -5.4 -49C-5.2 -44 -4.4 -41 -4.6 -37C-4.8 -30 -4.6 -16 -4.2 -2.4C-4.2 -1 -4 0 -3 0H4.6C4.6 -1.6 2.6 -2 0.6 -2.8C0.8 -12 1.4 -21 2.4 -30C2.6 -21 2.6 -11 2.2 -2.4C2.2 -1 2.4 0 3.4 0H10.8C10.8 -1.6 8.6 -2 6.8 -2.8C7.2 -14 6.6 -28 5.8 -37C5.6 -41 6 -45 5.4 -50C5 -55.4 4.4 -57.8 1.8 -59V-62Z"/></g>`;
 
-export const measureGap = (p: Airplane, x: number, scale = 1) => `<g class="gap">${dimension(x, -clearance(p), 0, pixels(x, 0, `<text class="under" y="22">${inches(clearance(p))}</text>`, scale), scale)}</g>`;
+export const measureGap = (p: Airplane, x: number, label = `${clearance(p).toFixed(0)} in`) => `<g class="gap">${dimension(x, -clearance(p), 0, pixels(x, 0, `<text class="under" y="22">${label}</text>`))}</g>`;
 
 export const ground = '<path class="ground" d="M-4000 0H4000"/>';

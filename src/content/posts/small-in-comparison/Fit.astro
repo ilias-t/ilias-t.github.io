@@ -1,0 +1,18 @@
+---
+import { still } from './drawings/fit';
+---
+
+<figure id="fit">
+  <div class="plane-box" set:html={still()} />
+  <div class="switch live" role="group" aria-label="Engine">
+    <button type="button" value="0" aria-pressed="false">737-800</button>
+    <button type="button" value="1" aria-pressed="false">Wider</button>
+    <button type="button" value="2" aria-pressed="true">Moved</button>
+  </div>
+  <figcaption>The dashed line is the 737-800, the model before the MAX. The middle step is geometry, not something Boeing proposed.</figcaption>
+</figure>
+
+<script>
+  import { start } from './drawings/fit';
+  start(document.getElementById('fit')!);
+</script>
