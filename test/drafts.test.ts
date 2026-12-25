@@ -58,7 +58,7 @@ test('a draft has a page at its own address, marked as one and kept from search 
   const page = read(`blog/${slug}/index.html`);
 
   assert.match(page, /Fixture figure/);
-  assert.match(page, /<time[^>]*>Draft · Jan 2000<\/time>/);
+  assert.match(page, /This is an unpublished draft/);
   assert.match(page, /<meta name="robots" content="noindex">/);
 });
 

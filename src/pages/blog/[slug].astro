@@ -23,8 +23,9 @@ const { Content } = await render(entry);
   <article>
     <header>
       <h1>{title}</h1>
-      <FormattedDate date={date} draft={draft} />
+      <FormattedDate date={date} />
     </header>
+    {draft && <p><em>This is an unpublished draft. It is unfinished and will change.</em></p>}
     <Content />
   </article>
   <script>
