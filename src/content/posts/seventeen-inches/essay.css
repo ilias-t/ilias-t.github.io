@@ -1,26 +1,27 @@
 /* The layout of this essay's figures. The inks of the drawings are in plane.css. */
 
-/* Words and buttons keep to the column under a drawing wider than it. */
-.wide > :is(figcaption, .switch) { margin-inline-start: max(0px, (100% - var(--measure)) / 2); }
-/* On a phone the whole airplane takes the full glass. */
+/* Words keep to the column under a drawing wider than it. */
+.wide > figcaption { margin-inline-start: max(0px, (100% - var(--measure)) / 2); }
+/* On a phone an airplane takes the full glass. */
 @media (max-width: 40rem) {
-  .wide .plane-box { margin-inline: calc(-1 * var(--margin)); flex-basis: calc(100% + 2 * var(--margin)); }
+  :is(.wide, #fit) .plane-box { margin-inline: calc(-1 * var(--margin)); flex-basis: calc(100% + 2 * var(--margin)); }
 }
 
 article > header { margin-block-end: 0; } /* here the text follows the date at once, not a drawing */
 
 .switch { display: flex; gap: var(--space-near); }
 .switch button { flex: 0 1 auto; }
+@media (max-width: 22.5rem) { .switch button { padding-inline: var(--step); } } /* three of them on one line */
+#vane .switch { flex: 0 1 auto; margin-inline-end: var(--space-near); } /* and the fault beside it, where there is room */
 
 /* A slider that is the foot of its drawing: the middle of its mark runs from one edge to the other. */
-.axis { justify-content: space-between; margin-block-start: calc(-1 * var(--space-near)); color: var(--quiet); font-size: var(--size-note); }
+.axis { justify-content: space-between; column-gap: var(--step); margin-block-start: calc(-1 * var(--space-near)); color: var(--quiet); font-size: var(--size-note); }
 .axis input[type="range"] { flex: 1 0 calc(100% + var(--step)); margin-inline: calc(var(--step) / -2); }
 
-#undo output { flex: 1; min-block-size: var(--target); margin: 0; font-family: var(--prose); text-align: start; align-content: center; }
-@media (max-width: 22.5rem) { #undo output { min-block-size: calc(2 * var(--line)); } }
-.says { min-block-size: calc(2 * var(--line)); } /* room for the longer of its two sentences */
-@media (max-width: 22.5rem) { .says { min-block-size: calc(3 * var(--line)); } }
-@media (min-width: 48rem) { .says { min-block-size: 0; } }
+#undo output { flex: 1; margin: 0; font-family: var(--prose); text-align: start; align-content: center; }
+/* What a figure says changes under the reader's hand; what stands below it must not move. */
+.says, #undo output { min-block-size: calc(2 * var(--line)); }
+@media (min-width: 48rem) { .says { min-block-size: 0; } #undo output { min-block-size: var(--target); } }
 .says output { font-family: var(--prose); }
 
 /* Without the script nothing can be moved, so nothing offers it. */

@@ -1,4 +1,4 @@
-// 4. The angle between the wing and the air, and how hard the pilot pulls. A sketch: neither axis has a scale, because no
+// The angle between the wing and the air, and how hard the pilot pulls. A sketch: neither axis has a scale, because no
 // such curve of the MAX has been published. What is known is its shape: the pull keeps rising, by less than the rules ask.
 const W = 344, BASE = 284, TALL = 148, TURN = 17; // the graph's width, foot and height; the wing's steepest angle, in degrees
 

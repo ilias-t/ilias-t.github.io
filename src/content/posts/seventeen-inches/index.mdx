@@ -1,53 +1,47 @@
 ---
 title: Seventeen inches
 date: 2026-12-01
-description: 'An illustrated essay on how the Boeing 737 MAX became fragile: a low airplane, wider engines to save fuel, software to make up for them, and one small vane, in seven drawings.'
+description: 'An illustrated essay on how the Boeing 737 MAX became fragile: a low airplane, wider engines to save fuel, software to make up for them, and one small vane, in five drawings.'
 draft: true
 ---
 
 import './plane.css';
 import './essay.css';
 import Low from './Low.astro';
-import Fan from './Fan.astro';
-import Max from './Max.astro';
+import Fit from './Fit.astro';
 import Force from './Force.astro';
 import Vane from './Vane.astro';
 import Undo from './Undo.astro';
-import Whole from './Whole.astro';
 
 The first Boeing 737, certified in 1967, stood low, which made it easy to load. Its engines hung about twenty inches above the pavement.
 
 <Low />
 
-Just inside the front of an engine is a fan. It sends some of the air into the core, where fuel burns, and the rest around it. The more air goes around, the more push comes from the same fuel, so an engine that burns less is usually a wider one.
+An engine burns less fuel when its fan sends more of the air around the hot core and less of it through, so an engine that burns less is usually a wider one. In December 2010 Airbus announced new engines for its small jet and promised up to 15 percent less fuel. Boeing was inclined to design a whole new airplane. Then American Airlines, which had bought only Boeings for more than ten years, ordered 260 jets from Airbus and 200 from Boeing. Boeing put new engines on the old airplane and called it the MAX. One analyst had put the cost of a new airplane at ten billion dollars, and of new engines on the old one at three.
 
-<Fan />
+The new fan was about 69 inches across. On the model before it, the 737-800, it was 61, and the 737 was still low. The engines had to be mounted higher and farther forward, and the front landing gear was made about eight inches longer. At the lowest point, by Boeing's tables, that left seventeen inches.
 
-In December 2010 Airbus announced new engines for its small jet and promised up to 15 percent less fuel. Boeing was inclined to design a whole new airplane. Then American Airlines, which had bought only Boeings for more than ten years, ordered 260 jets from Airbus and 200 from Boeing. One analyst put the cost of a new airplane at ten billion dollars, and of new engines on the old one at three. Boeing put new engines on the old one and called it the MAX.
+<Fit />
 
-The new fan was about 69 inches across, and the 737 was still low. The engines had to be mounted higher and farther forward, and the front landing gear was made about eight inches longer. At the lowest point, by Boeing's tables, that left seventeen inches.
-
-<Max />
-
-It also changed how the airplane handled, in places airliners seldom go. A wing meets the air at an angle. As the angle gets steeper, in a hard turn, or when the airplane is close to losing its lift, which is called a stall, the pilot is supposed to have to pull harder on the control column. That keeps anyone from pulling too far without meaning to. On the MAX the big engine housings helped lift the nose, and the pull was too light. The airplane was still stable, but it did not meet the rules. Something had to make up the difference.
+It also changed how the airplane handled, in places airliners seldom go. A wing meets the air at an angle. As the angle gets steeper, in a hard turn, or when the airplane is close to losing its lift, which is called a stall, the pilot is supposed to have to pull harder on the control column. That keeps anyone from pulling too far without meaning to. On the MAX the big engine housings helped lift the nose, and the pull was too light. The airplane was still stable, but it did not meet the rules.
 
 <Force />
 
 Small devices on the wing helped only a little, so Boeing added a piece of software called MCAS. When the angle got steep, MCAS turned the stabilizer, the small wing at the tail, to push the nose down, and the pilot had to pull harder.
 
-It was meant for hard turns at high speed. It could move the stabilizer about half a degree, and only when it saw a steep angle and a heavy load together.
+It was meant for hard turns at high speed. It could move the stabilizer about half a degree, and only when it saw two things together: a steep angle, and the extra weight that everything has in a hard turn.
 
-Then test flights showed the MAX handling badly near a stall at low speed as well. A slow, level airplane carries no heavy load, so that condition was dropped. Slower air also presses less on the tail, so the stabilizer was allowed to move farther, up to 2.5 degrees at a time. What was left to set it off was the angle, and the angle came from a small vane on the side of the nose. There were two, one on each side. MCAS listened to one at a time and did not compare them.
+Then test flights showed the MAX handling badly near a stall at low speed as well. An airplane flying slowly and level has no extra weight, so that condition was dropped. Slower air also presses less on the tail, so the stabilizer was allowed to move farther, up to 2.5 degrees at a time. What was left to set it off was the angle, and the angle came from a small vane on the side of the nose. There were two, one on each side. MCAS listened to one at a time and did not compare them.
 
 <Vane />
 
-Each change had answered the one before it. Together they had made something new. One small vane on the outside of the airplane could now move its tail.
-
 Boeing had considered what would happen if MCAS moved the tail by mistake. A pilot was expected to notice the nose dropping and correct it within seconds, so the danger was graded low enough for a single vane to be allowed. The pilot was the backup.
 
-The pilots had not been told. Boeing was selling the MAX as an airplane that 737 pilots could move to without time in a simulator, and MCAS was left out of their manual. The company later admitted misleading the officials who set the training about how much MCAS could do.
+The pilots were not told. Boeing was selling the MAX as an airplane that 737 pilots could move to without time in a simulator. On March 30, 2016, it finished the stronger MCAS. On the same day it asked to take MCAS out of the pilots' manual. The official who agreed understood that it worked only at high speed, and moved the stabilizer about half a degree. The company later admitted misleading the officials who set the training about how much MCAS could do.
 
-In June 2016 a test pilot, flying slowly, found that whenever he reset the stabilizer, MCAS undid it. An engineer asked if that was a safety issue. A colleague thought not, except that "the pilot could fight the MCAS input and over time find themselves in a large mistrim," which is a stabilizer set far from where the pilot needs it. A meeting that week agreed on a small fix. It also considered a vane that read falsely high. Other systems would be reacting too, the notes say, and "MCAS is small in comparison. No need to redesign to address this."
+That June a test pilot, flying slowly, found that MCAS took out every correction the pilot made. An engineer asked if that was a safety issue. A colleague thought not, except that "the pilot could fight the MCAS input and over time find themselves in a large mistrim," which is a stabilizer set far from where the pilot needs it.
+
+The notes of a meeting that week call for an "easy fix": MCAS would wait for a steeper angle, out of the way of the test. Once it did come on, it would still undo the pilot, five seconds after each correction. The meeting also considered a vane that read falsely high. Other systems would be reacting too, the notes say, and "MCAS is small in comparison. No need to redesign to address this." The changes were all small, they end, "therefore no additional flight testing."
 
 <Undo />
 
@@ -61,11 +55,9 @@ Between them, the investigators' reports also name maintenance, training and the
 
 The MAX was grounded, in the United States for twenty months. When it flew again, MCAS compared both vanes, and acted only once each time the angle rose too high. The second vane had been there from the start.
 
-<Whole />
+So had the safer design. Boeing had built an MCAS before, for an Air Force tanker. That one read at least two sensors, acted once at a time, and let go when the pilot pulled back.
 
-The engines were wide to save fuel. They were moved because the airplane was low. MCAS was added because they were bigger and had been moved, and it was made stronger because the first version did not cover slow flight. The pilot was counted on to catch MCAS. Each part made up for the one before it, and the first was there to save money.
-
-Software gets this way too. A system is built to improve one number. Each fix after that is small and sensible, and leans on the last. No single change looks like the one that makes it fragile, and the number keeps getting better.
+Ordinary software gets this way too. A service is slow to recover, so a script restarts it when two checks fail together. One night only one of them fails, so the other is dropped, and the script is allowed to restart more. The review that approved it was of the first version. Whoever is on call is the backup, and has not been told. Recovery is faster than it has ever been.
 
 The MAX does burn less fuel.
 
