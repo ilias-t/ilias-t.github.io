@@ -1,5 +1,5 @@
 // The angle between the wing and the air, and how hard the pilot pulls. A sketch: neither axis has a scale, because no
-// such curve of the MAX has been published. What is known is its shape: the pull keeps rising, by less than the rules ask.
+// such curve of the MAX has been published. What is known is that at steep angles the pull was lighter than the rules ask.
 const W = 344, BASE = 284, TALL = 148, TURN = 17; // the graph's width, foot and height; the wing's steepest angle, in degrees
 
 const rules = (u: number) => 0.07 + 0.88 * u;
@@ -9,7 +9,7 @@ const LATE = 0.48, max = (u: number) => rules(u) - 0.8 * Math.max(0, u - LATE) *
 const y = (height: number) => +(BASE - height * TALL).toFixed(1);
 const line = (f: (u: number) => number) => Array.from({ length: 45 }, (_, i) => `${i ? 'L' : 'M'}${(i / 44 * W).toFixed(1)} ${y(f(i / 44))}`).join('');
 
-const words = (u: number) => `A sketch without a scale. A wing meets the air at ${u < 0.35 ? 'a shallow' : u < 0.7 ? 'a steeper' : 'a steep'} angle. Below, two lines show how hard the pilot has to pull as the angle grows. Both keep rising. ${u > LATE ? 'Here the MAX, before any correction, has fallen behind: its pull is lighter than the rules ask.' : 'Here they are together; over the last part the MAX, before any correction, falls behind what the rules ask.'}`;
+const words = (u: number) => `A sketch without a scale. A wing meets the air at ${u < 0.35 ? 'a shallow' : u < 0.7 ? 'a steeper' : 'a steep'} angle. Below, two lines show how hard the pilot has to pull as the angle grows. ${u > LATE ? 'Here the MAX, before any correction, has fallen behind: its pull is lighter than the rules ask.' : 'Here they are together; over the last part the MAX, before any correction, falls behind what the rules ask.'}`;
 
 const scene = (u: number) => {
   const x = +(u * W).toFixed(1), high = y(rules(u)), low = y(max(u)), angle = 1 + u * TURN, rad = angle * Math.PI / 180;

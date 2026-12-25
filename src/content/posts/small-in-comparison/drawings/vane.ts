@@ -39,7 +39,7 @@ const says = {
 const words = (version: number, fired: boolean) => (version
   ? 'MCAS as delivered. A steep angle from one of the two vanes on the nose is enough; a hard turn is no longer asked for.'
   : 'MCAS as first designed. It needs two things at once: a steep angle, from one of the two vanes on the nose, and a hard turn.')
-  + ` The other vane is not connected. ${fired ? `That one vane reads falsely high. ${says.fired[version]}` : says.rest}`;
+  + ` The other vane is not used on this flight. ${fired ? `That one vane reads falsely high. ${says.fired[version]}` : says.rest}`;
 
 export const still = () => `<svg class="plane" viewBox="0 0 ${W} 268" style="--w:${W}" role="img" aria-label="${words(1, true)}">${scene(1, 1)}</svg>`;
 
