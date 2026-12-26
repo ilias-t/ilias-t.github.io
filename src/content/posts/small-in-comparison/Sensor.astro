@@ -1,0 +1,9 @@
+---
+import { line, svg, text } from './drawings/marks';
+
+const inside = '<path class="body" d="M190 42H110C62 42 28 66 14 92C28 118 62 142 110 142H190"/>'
+  + line('M96 42L118 14H134L116 42Z', 'moved') + line('M96 142L118 170H134L116 142Z', 'was') + line('M126 24H282V68', 'mark')
+  + '<rect class="box" x="242" y="68" width="80" height="30"/>' + text(282, 87.5, 'MCAS', 'under') + text(146, 16, 'sensor', 'hot') + text(146, 172, 'sensor', 'quiet');
+---
+
+<figure set:html={svg(178, 'Two sensors on the nose. Only one is connected to MCAS.', inside)} />
