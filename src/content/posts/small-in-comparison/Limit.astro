@@ -1,0 +1,11 @@
+---
+import { svg, text } from './drawings/marks';
+
+const DEGREE = 84;
+const chip = (x: number, y: number, width: number, words: string) => `<rect class="box" x="${x}" y="${y}" width="${width}" height="30"/>` + text(x + width / 2, y + 19.5, words, 'under');
+const bar = (y: number, degrees: number, name: string) => `<rect class="${name}" x="4" y="${y}" width="${degrees * DEGREE}" height="16"/>` + text(12 + degrees * DEGREE, y + 13, `${degrees}°`, name);
+const inside = chip(4, 4, 116, 'steep angle') + text(134, 23.5, '+', 'under') + chip(148, 4, 98, 'hard turn') + bar(46, 0.6, 'before')
+  + '<path class="ground" d="M0 84H344"/>' + chip(4, 106, 116, 'steep angle') + bar(148, 2.5, 'moved');
+---
+
+<figure set:html={svg(168, 'First, a steep angle and a hard turn together moved the stabilizer 0.6 degrees. Then a steep angle alone moved it 2.5 degrees.', inside)} />

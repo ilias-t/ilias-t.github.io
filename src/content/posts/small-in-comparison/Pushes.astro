@@ -1,0 +1,13 @@
+---
+import { still } from './drawings/pushes';
+---
+
+<figure id="pushes">
+  <Fragment set:html={still()} />
+  <input type="range" min="0" max="1" step="0.002" value="1" aria-label="Time" />
+</figure>
+
+<script>
+  import { start } from './drawings/pushes';
+  start(document.getElementById('pushes')!);
+</script>

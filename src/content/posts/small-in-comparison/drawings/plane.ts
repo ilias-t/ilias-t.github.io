@@ -96,12 +96,6 @@ export const place = (p: Airplane) => {
   };
 };
 
-/** Inches between the ground and the lowest point of the nacelle, as drawn. */
-export const clearance = (state: State) => {
-  const p = airplane(state), { main, bottom, lowest } = derive(p);
-  return -place(p)(lowest - main, -bottom)[1];
-};
-
 /** Path data from a template: every value in it is a point. */
 const trace = (strings: TemplateStringsArray, ...points: Point[]) => strings.reduce((d, s, i) => d + s + (points[i] ? points[i].map(round).join(' ') : ''), '');
 
@@ -177,18 +171,3 @@ export const drawing = (state: State) => {
     + path('pylon', o.pylon) + path('fairings', o.fairings) + path('wing', o.wing) + path('cone', o.cone, 'core') + path('core', o.core)
     + `<g class="engine">` + path('cowl', o.cowl) + path('seam', o.seam) + `</g></g>`;
 };
-
-/* Marks. A dimension is a line between two short ticks; its ticks and its number keep their size in pixels, whatever the scale. */
-const pixels = (x: number, y: number, inside: string) => `<g transform="translate(${round(x)} ${round(y)})"><g class="pixels">${inside}</g></g>`;
-
-const dimension = (x: number, from: number, to: number, label: string) => {
-  const tick = '<path class="tick" d="M-4 0H4"/>';
-  return `<path class="measure" d="M${round(x)} ${round(from)}V${round(to)}"/>${pixels(x, from, tick)}${pixels(x, to, tick)}${label}`;
-};
-
-/** Someone 5 feet 9 inches tall, 69 inches: as tall as the fan of the MAX is wide. */
-export const person = (x: number) => `<g class="person" transform="translate(${round(x)} 0)"><ellipse cx="0.8" cy="-64.4" rx="3.6" ry="4.6"/><path d="M-1.8 -62V-59C-4.6 -57.6 -5.6 -54 -5.4 -49C-5.2 -44 -4.4 -41 -4.6 -37C-4.8 -30 -4.6 -16 -4.2 -2.4C-4.2 -1 -4 0 -3 0H4.6C4.6 -1.6 2.6 -2 0.6 -2.8C0.8 -12 1.4 -21 2.4 -30C2.6 -21 2.6 -11 2.2 -2.4C2.2 -1 2.4 0 3.4 0H10.8C10.8 -1.6 8.6 -2 6.8 -2.8C7.2 -14 6.6 -28 5.8 -37C5.6 -41 6 -45 5.4 -50C5 -55.4 4.4 -57.8 1.8 -59V-62Z"/></g>`;
-
-export const measureGap = (p: Airplane, x: number, label = `${clearance(p).toFixed(0)} in`) => `<g class="gap">${dimension(x, -clearance(p), 0, pixels(x, 0, `<text class="under" y="22">${label}</text>`))}</g>`;
-
-export const ground = '<path class="ground" d="M-4000 0H4000"/>';

@@ -1,0 +1,9 @@
+---
+import { arrow, svg, text } from './drawings/marks';
+import { drawing } from './drawings/plane';
+
+const inside = `<g transform="translate(190 168) scale(.185)">${drawing({ model: 2, pitch: 9, gear: 0, height: 180 })}</g>`
+  + arrow(18, 80, 30, 'needed') + arrow(48, 30, 80, 'mark') + text(4, 14, 'engines') + text(62, 58, 'MCAS', 'hot');
+---
+
+<figure set:html={svg(152, 'The engines lift the nose, and MCAS pushes it down.', inside)} />

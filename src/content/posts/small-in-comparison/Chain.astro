@@ -1,0 +1,23 @@
+---
+import { line, svg, text } from './drawings/marks';
+
+/** Problems on the left, the fix for each on the right. A fix leads to the next problem; the last has none. */
+interface Props {
+  steps: [problem: string, fix?: string][];
+}
+
+const { steps } = Astro.props;
+const LETTER = 8.75, ROW = 52;
+const inside = steps.map(([problem, fix], i) => {
+  const y = 38 + i * ROW, width = (fix?.length ?? 0) * LETTER + 20, middle = 186 + width / 2;
+  if (!fix) return text(4, y + 5, problem);
+  return text(4, y + 5, problem)
+    + line(`M${problem.length * LETTER + 14} ${y}H180M174 ${y - 5}L180 ${y}L174 ${y + 5}`, 'air')
+    + `<rect class="box mark" x="186" y="${y - 15}" width="${width}" height="30"/>` + text(195, y + 5, fix, 'hot')
+    + line(`M${middle} ${y + 15}V${y + 26}H24V${y + 36}M19 ${y + 31}L24 ${y + 36}L29 ${y + 31}`, 'air');
+}).join('');
+const label = steps.map(([problem, fix]) => fix ? `Problem: ${problem}. Fix: ${fix}.` : `Problem: ${problem}.`).join(' ');
+const drawn = text(4, 12, 'problem', 'quiet') + text(186, 12, 'fix', 'quiet') + inside;
+---
+
+<figure set:html={svg(38 + (steps.length - 1) * ROW + 16, label, drawn)} />

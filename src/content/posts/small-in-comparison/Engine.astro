@@ -1,0 +1,13 @@
+---
+import { still } from './drawings/engine';
+---
+
+<figure id="engine">
+  <Fragment set:html={still()} />
+  <label class="ends">old <input type="range" min="0" max="1" step="0.01" value="1" aria-label="From the old engine to the new" /> new</label>
+</figure>
+
+<script>
+  import { start } from './drawings/engine';
+  start(document.getElementById('engine')!);
+</script>
